@@ -1612,7 +1612,10 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Switch:SW_Push_Dual"
+		(symbol "Switch:SW_Push"
+			(pin_numbers
+				(hide yes)
+			)
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -1623,17 +1626,18 @@
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "SW"
-				(at 0 7.62 0)
+				(at 1.27 2.54 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify left)
 				)
 			)
-			(property "Value" "SW_Push_Dual"
-				(at 0 -6.35 0)
+			(property "Value" "SW_Push"
+				(at 0 -1.524 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
@@ -1643,7 +1647,7 @@
 				)
 			)
 			(property "Footprint" ""
-				(at 0 7.62 0)
+				(at 0 5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -1654,7 +1658,7 @@
 				)
 			)
 			(property "Datasheet" ""
-				(at 0 0 0)
+				(at 0 5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -1664,7 +1668,7 @@
 					)
 				)
 			)
-			(property "Description" "Push button switch, generic, symbol, four pins"
+			(property "Description" "Push button switch, generic, two pins"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1686,20 +1690,9 @@
 					)
 				)
 			)
-			(symbol "SW_Push_Dual_0_1"
+			(symbol "SW_Push_0_1"
 				(circle
-					(center -2.032 2.54)
-					(radius 0.508)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center -2.032 -2.54)
+					(center -2.032 0)
 					(radius 0.508)
 					(stroke
 						(width 0)
@@ -1711,67 +1704,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 3.81) (xy 0 5.588)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 3.048) (xy 0 3.556)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 2.032) (xy 0 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 1.016) (xy 0 1.524)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 0.508) (xy 0 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -0.508) (xy 0 -1.016)
+						(xy 0 1.27) (xy 0 3.048)
 					)
 					(stroke
 						(width 0)
@@ -1782,18 +1715,7 @@
 					)
 				)
 				(circle
-					(center 2.032 2.54)
-					(radius 0.508)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 2.032 -2.54)
+					(center 2.032 0)
 					(radius 0.508)
 					(stroke
 						(width 0)
@@ -1805,19 +1727,7 @@
 				)
 				(polyline
 					(pts
-						(xy 2.54 3.81) (xy -2.54 3.81)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 2.54 -1.27) (xy -2.54 -1.27)
+						(xy 2.54 1.27) (xy -2.54 1.27)
 					)
 					(stroke
 						(width 0)
@@ -1828,7 +1738,7 @@
 					)
 				)
 				(pin passive line
-					(at -5.08 2.54 0)
+					(at -5.08 0 0)
 					(length 2.54)
 					(name "1"
 						(effects
@@ -1846,7 +1756,7 @@
 					)
 				)
 				(pin passive line
-					(at 5.08 2.54 180)
+					(at 5.08 0 180)
 					(length 2.54)
 					(name "2"
 						(effects
@@ -1863,59 +1773,10 @@
 						)
 					)
 				)
-				(pin passive line
-					(at -5.08 -2.54 0)
-					(length 2.54)
-					(name "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 -2.54 180)
-					(length 2.54)
-					(name "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "SW_Push_Dual_1_1"
-				(rectangle
-					(start -3.175 5.715)
-					(end 3.175 -4.445)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Switch:SW_SPDT"
+		(symbol "Switch:SW_SPDT_MSM"
 			(pin_names
 				(offset 0)
 				(hide yes)
@@ -1935,7 +1796,7 @@
 					)
 				)
 			)
-			(property "Value" "SW_SPDT"
+			(property "Value" "SW_SPDT_MSM"
 				(at 0 -5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1946,7 +1807,7 @@
 				)
 			)
 			(property "Footprint" ""
-				(at 0 0 0)
+				(at -13.97 11.43 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -1967,7 +1828,7 @@
 					)
 				)
 			)
-			(property "Description" "Switch, single pole double throw"
+			(property "Description" "Switch, single pole double throw, center OFF position"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1978,7 +1839,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "switch single-pole double-throw spdt ON-ON"
+			(property "ki_keywords" "switch spdt single-pole double-throw ON-OFF-ON"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1989,7 +1850,7 @@
 					)
 				)
 			)
-			(symbol "SW_SPDT_0_1"
+			(symbol "SW_SPDT_MSM_0_1"
 				(circle
 					(center -2.032 0)
 					(radius 0.4572)
@@ -2025,6 +1886,17 @@
 					)
 				)
 				(circle
+					(center 2.032 0)
+					(radius 0.4572)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
 					(center 2.032 -2.54)
 					(radius 0.4572)
 					(stroke
@@ -2036,7 +1908,7 @@
 					)
 				)
 			)
-			(symbol "SW_SPDT_1_1"
+			(symbol "SW_SPDT_MSM_1_1"
 				(rectangle
 					(start -3.175 3.81)
 					(end 3.175 -3.81)
@@ -2051,7 +1923,7 @@
 				(pin passive line
 					(at 5.08 2.54 180)
 					(length 2.54)
-					(name "A"
+					(name "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2069,7 +1941,7 @@
 				(pin passive line
 					(at -5.08 0 0)
 					(length 2.54)
-					(name "B"
+					(name "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2087,7 +1959,7 @@
 				(pin passive line
 					(at 5.08 -2.54 180)
 					(length 2.54)
-					(name "C"
+					(name "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2769,40 +2641,16 @@
 		(uuid "459ea3e2-97d1-4d28-83f2-715f4b66c484")
 	)
 	(junction
-		(at 190.5 105.41)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "49ebda12-ec10-4419-a3a2-ea30663e729c")
-	)
-	(junction
-		(at 162.56 105.41)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "4c29513e-5b20-4978-b5d4-4f3e33629bf8")
-	)
-	(junction
 		(at 125.73 142.24)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "643fba85-9c5d-4f71-89b2-bfbe7d93788a")
 	)
 	(junction
-		(at 200.66 110.49)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "72b5d0a1-0349-40ef-aeb6-e5ff7bdc0cd1")
-	)
-	(junction
 		(at 64.77 52.07)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "76bdc71b-1949-4675-bd4e-6fdbd8a3371b")
-	)
-	(junction
-		(at 172.72 110.49)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "8c95c1a6-15a4-4148-a745-aa8992c11211")
 	)
 	(junction
 		(at 64.77 91.44)
@@ -2824,7 +2672,7 @@
 	)
 	(no_connect
 		(at 35.56 34.29)
-		(uuid "06371c0a-5637-463e-866a-81980950ce7b")
+		(uuid "c0876c71-1425-425e-8f2e-905321400619")
 	)
 	(wire
 		(pts
@@ -2908,7 +2756,7 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 105.41) (xy 172.72 110.49)
+			(xy 172.72 105.41) (xy 172.72 113.03)
 		)
 		(stroke
 			(width 0)
@@ -2925,16 +2773,6 @@
 			(type default)
 		)
 		(uuid "29fed62d-d03a-46ca-b8f0-d33d54ae0f01")
-	)
-	(wire
-		(pts
-			(xy 190.5 105.41) (xy 190.5 110.49)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2a037716-f496-485b-a5ec-5e43d4519238")
 	)
 	(wire
 		(pts
@@ -2985,16 +2823,6 @@
 			(type default)
 		)
 		(uuid "43a07319-0f30-4ff0-aa9a-c555d2c904f7")
-	)
-	(wire
-		(pts
-			(xy 172.72 110.49) (xy 172.72 113.03)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4bb5aa1b-b6e9-4e89-8909-717a4d43210c")
 	)
 	(wire
 		(pts
@@ -3138,16 +2966,6 @@
 	)
 	(wire
 		(pts
-			(xy 35.56 29.21) (xy 41.91 29.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "900bb2ba-2644-41b5-85b7-c833539270fd")
-	)
-	(wire
-		(pts
 			(xy 46.99 52.07) (xy 46.99 62.23)
 		)
 		(stroke
@@ -3228,16 +3046,6 @@
 	)
 	(wire
 		(pts
-			(xy 162.56 105.41) (xy 162.56 110.49)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a6bf8a7f-e51a-484e-9150-eafa1016c406")
-	)
-	(wire
-		(pts
 			(xy 62.23 119.38) (xy 67.31 119.38)
 		)
 		(stroke
@@ -3265,16 +3073,6 @@
 			(type default)
 		)
 		(uuid "ad1658cc-9a1b-40b0-9314-1648a39cdbec")
-	)
-	(wire
-		(pts
-			(xy 200.66 105.41) (xy 200.66 110.49)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b1105e2f-8cea-4dee-a16b-7fc6c9e91cc5")
 	)
 	(wire
 		(pts
@@ -3468,7 +3266,7 @@
 	)
 	(wire
 		(pts
-			(xy 200.66 110.49) (xy 200.66 113.03)
+			(xy 200.66 105.41) (xy 200.66 113.03)
 		)
 		(stroke
 			(width 0)
@@ -3586,7 +3384,7 @@
 		)
 		(uuid "49294188-8d78-4ba6-95fc-6142b610f522")
 	)
-	(label "PA1_SW2"
+	(label "PA1_SW1"
 		(at 156.21 105.41 90)
 		(effects
 			(font
@@ -3616,7 +3414,7 @@
 		)
 		(uuid "6200b769-9901-4349-9a85-80b12e2b4393")
 	)
-	(label "PA1_SW2"
+	(label "PA1_SW1"
 		(at 130.81 66.04 0)
 		(effects
 			(font
@@ -3666,6 +3464,16 @@
 		)
 		(uuid "9758652d-f505-4f0b-9d22-4cf2d3e3281f")
 	)
+	(label "VCC"
+		(at 35.56 29.21 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9bd1c06b-9ac1-4fac-9871-75db5a095fec")
+	)
 	(label "TX"
 		(at 67.31 124.46 0)
 		(effects
@@ -3676,7 +3484,7 @@
 		)
 		(uuid "a2428a3d-c001-40fc-86fc-9922246710d6")
 	)
-	(label "PB3_SW3"
+	(label "PB3_SW2"
 		(at 184.15 105.41 90)
 		(effects
 			(font
@@ -3726,7 +3534,7 @@
 		)
 		(uuid "c9db726b-b25d-42a4-90f9-9f803f545aee")
 	)
-	(label "PB3_SW3"
+	(label "PB3_SW2"
 		(at 81.28 71.12 0)
 		(effects
 			(font
@@ -3765,16 +3573,6 @@
 			(justify left bottom)
 		)
 		(uuid "f29fca22-782b-4464-a9cb-e18e9345660f")
-	)
-	(label "VCC"
-		(at 41.91 29.21 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "fce437e8-931a-4e2a-b100-472558628adf")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3855,8 +3653,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Switch:SW_Push_Dual")
-		(at 167.64 107.95 0)
+		(lib_id "Device:LED")
+		(at 163.83 55.88 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3864,30 +3662,31 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "0bbab3dd-3a65-421f-ba0d-e537800522f1")
-		(property "Reference" "SW2"
-			(at 167.64 97.79 0)
+		(uuid "023cc962-18fe-4e9d-ba1d-20b517b5f968")
+		(property "Reference" "D1"
+			(at 161.29 58.7376 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "SW_Push_Dual"
-			(at 167.64 100.33 0)
+		(property "Value" "LED"
+			(at 161.29 56.1976 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_Push_2P1T_Toggle_CK_PVA1xxH1xxxxxxV2"
-			(at 167.64 100.33 0)
+		(property "Footprint" "LED_THT:LED_D5.0mm"
+			(at 163.83 55.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3898,7 +3697,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 167.64 107.95 0)
+			(at 163.83 55.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3908,8 +3707,8 @@
 				)
 			)
 		)
-		(property "Description" "Push button switch, generic, symbol, four pins"
-			(at 167.64 107.95 0)
+		(property "Description" "Light emitting diode"
+			(at 163.83 55.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3919,17 +3718,102 @@
 				)
 			)
 		)
-		(pin "4"
-			(uuid "cafb2a56-c1c1-4a23-ad43-ae8c5d81b768")
-		)
-		(pin "3"
-			(uuid "7ebc269c-2863-4059-bb71-80a0aff3cbee")
-		)
-		(pin "2"
-			(uuid "c1da664f-73f7-48a5-a058-8c9838a50155")
+		(property "Sim.Pins" "1=K 2=A"
+			(at 163.83 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(pin "1"
-			(uuid "7249a164-1bbf-49b4-90fc-5972e2db71f4")
+			(uuid "96696fcf-8f29-421d-b1e4-55453ab1b117")
+		)
+		(pin "2"
+			(uuid "bf6c60b7-77a5-4fa3-8643-b7f08a43a3c0")
+		)
+		(instances
+			(project "LottuLED"
+				(path "/cee247cf-52de-452c-b54c-e165496da152"
+					(reference "D1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Switch:SW_Push")
+		(at 195.58 105.41 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "150f7890-bfc9-4302-a52d-12ea91a4c2e7")
+		(property "Reference" "SW2"
+			(at 195.58 97.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SW_Push"
+			(at 195.58 100.33 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm"
+			(at 195.58 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 195.58 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Push button switch, generic, two pins"
+			(at 195.58 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "053d0ad5-2814-4102-8fab-bfc9de1d5870")
+		)
+		(pin "2"
+			(uuid "8ed4e8c4-ea10-42a1-a750-c8564738d418")
 		)
 		(instances
 			(project "LottuLED"
@@ -4123,7 +4007,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "270bf0af-b37d-41a7-bbee-fde5641daf50")
-		(property "Reference" "R8"
+		(property "Reference" "R6"
 			(at 261.62 49.5301 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4187,7 +4071,7 @@
 		(instances
 			(project "LottuLED"
 				(path "/cee247cf-52de-452c-b54c-e165496da152"
-					(reference "R8")
+					(reference "R6")
 					(unit 1)
 				)
 			)
@@ -4395,92 +4279,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Switch:SW_Push_Dual")
-		(at 195.58 107.95 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "38fb98c5-a2de-4535-8550-34fd8800570a")
-		(property "Reference" "SW3"
-			(at 195.58 97.79 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "SW_Push_Dual"
-			(at 195.58 100.33 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Button_Switch_THT:SW_Push_2P1T_Toggle_CK_PVA1xxH1xxxxxxV2"
-			(at 195.58 100.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 195.58 107.95 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Push button switch, generic, symbol, four pins"
-			(at 195.58 107.95 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "4"
-			(uuid "9d87c8e7-9491-4038-b2be-0b56d494b129")
-		)
-		(pin "3"
-			(uuid "02f3d95e-6050-48da-8125-f370c399f762")
-		)
-		(pin "2"
-			(uuid "edf14ced-2b63-4871-98c9-4a919f7abd8c")
-		)
-		(pin "1"
-			(uuid "a24371ab-207a-4a04-a988-4450bdb16f26")
-		)
-		(instances
-			(project "LottuLED"
-				(path "/cee247cf-52de-452c-b54c-e165496da152"
-					(reference "SW3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:LED")
 		(at 259.08 95.25 90)
 		(unit 1)
@@ -4492,7 +4290,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "39302ad5-2d90-4add-bf0a-cc8ae2206f6f")
-		(property "Reference" "D4"
+		(property "Reference" "D7"
 			(at 262.89 95.5674 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4514,7 +4312,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "LED_THT:LED_D5.0mm"
+		(property "Footprint" "LED_THT:LED_D5.0mm_Horizontal_O1.27mm_Z3.0mm_IRBlack"
 			(at 259.08 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -4567,7 +4365,7 @@
 		(instances
 			(project "LottuLED"
 				(path "/cee247cf-52de-452c-b54c-e165496da152"
-					(reference "D4")
+					(reference "D7")
 					(unit 1)
 				)
 			)
@@ -4742,7 +4540,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "42536012-057e-40fa-bdc3-617fe98bc057")
-		(property "Reference" "R7"
+		(property "Reference" "R5"
 			(at 242.57 49.5301 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4806,7 +4604,7 @@
 		(instances
 			(project "LottuLED"
 				(path "/cee247cf-52de-452c-b54c-e165496da152"
-					(reference "R7")
+					(reference "R5")
 					(unit 1)
 				)
 			)
@@ -4901,7 +4699,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "4882c883-3723-46ea-ba6d-0712488a847d")
-		(property "Reference" "D7"
+		(property "Reference" "D6"
 			(at 256.54 58.7376 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4976,7 +4774,7 @@
 		(instances
 			(project "LottuLED"
 				(path "/cee247cf-52de-452c-b54c-e165496da152"
-					(reference "D7")
+					(reference "D6")
 					(unit 1)
 				)
 			)
@@ -5094,7 +4892,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_Tantal_D5.5mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm"
 			(at 47.9552 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -5232,7 +5030,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "55dadb78-d8fa-4370-aa31-4e285eed7cb0")
-		(property "Reference" "R5"
+		(property "Reference" "R9"
 			(at 143.51 134.62 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5294,7 +5092,7 @@
 		(instances
 			(project "LottuLED"
 				(path "/cee247cf-52de-452c-b54c-e165496da152"
-					(reference "R5")
+					(reference "R9")
 					(unit 1)
 				)
 			)
@@ -5417,7 +5215,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Rect_L4.0mm_W2.5mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm"
 			(at 65.7352 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -5561,7 +5359,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "67dce7dc-e971-4622-b4b0-73efd5f86afb")
-		(property "Reference" "R6"
+		(property "Reference" "R4"
 			(at 223.52 49.5301 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5625,7 +5423,7 @@
 		(instances
 			(project "LottuLED"
 				(path "/cee247cf-52de-452c-b54c-e165496da152"
-					(reference "R6")
+					(reference "R4")
 					(unit 1)
 				)
 			)
@@ -5757,7 +5555,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_Tantal_D5.5mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
 			(at 150.8252 151.13 0)
 			(hide yes)
 			(show_name no)
@@ -5800,6 +5598,89 @@
 			(project "LottuLED"
 				(path "/cee247cf-52de-452c-b54c-e165496da152"
 					(reference "C2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Switch:SW_SPDT_MSM")
+		(at 30.48 31.75 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "6b87a789-a27f-4ba1-b887-9fb606c4359e")
+		(property "Reference" "SW3"
+			(at 30.48 22.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SW_SPDT_MSM"
+			(at 30.48 25.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q"
+			(at 16.51 20.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 30.48 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Switch, single pole double throw, center OFF position"
+			(at 30.48 31.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a5b41b69-c5a8-4bc0-93e0-3ff2af321070")
+		)
+		(pin "3"
+			(uuid "61c64f62-cf64-4952-93c3-56c85cc0ec74")
+		)
+		(pin "2"
+			(uuid "4cb3c2e9-699e-4b4c-a658-3c81f39fe0b2")
+		)
+		(instances
+			(project "LottuLED"
+				(path "/cee247cf-52de-452c-b54c-e165496da152"
+					(reference "SW3")
 					(unit 1)
 				)
 			)
@@ -6119,7 +6000,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "89982949-76bc-435f-a5ec-d0b9b680bc41")
-		(property "Reference" "D5"
+		(property "Reference" "D4"
 			(at 218.44 58.7376 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6194,7 +6075,7 @@
 		(instances
 			(project "LottuLED"
 				(path "/cee247cf-52de-452c-b54c-e165496da152"
-					(reference "D5")
+					(reference "D4")
 					(unit 1)
 				)
 			)
@@ -6273,179 +6154,6 @@
 			(project "LottuLED"
 				(path "/cee247cf-52de-452c-b54c-e165496da152"
 					(reference "#PWR013")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Switch:SW_SPDT")
-		(at 30.48 31.75 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "92b5c85a-f5d9-4344-93d7-ece8e6104a18")
-		(property "Reference" "SW1"
-			(at 30.48 22.86 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "SW_SPDT"
-			(at 30.48 25.4 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q"
-			(at 30.48 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 30.48 39.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Switch, single pole double throw"
-			(at 30.48 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "3"
-			(uuid "967d2efe-4f85-4c74-8c59-cf18b152d620")
-		)
-		(pin "1"
-			(uuid "4d53bcdb-5d5c-4ffb-8646-1bf817eb3394")
-		)
-		(pin "2"
-			(uuid "8a996391-3caa-436a-92d2-6f17abc93da6")
-		)
-		(instances
-			(project "LottuLED"
-				(path "/cee247cf-52de-452c-b54c-e165496da152"
-					(reference "SW1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:LED")
-		(at 163.83 55.88 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "a65a658f-3bcf-4c38-b9eb-c745ca7f3346")
-		(property "Reference" "D1"
-			(at 157.48 57.4675 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "LED"
-			(at 160.02 57.4675 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "LED_THT:LED_D5.0mm"
-			(at 163.83 55.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 163.83 55.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Light emitting diode"
-			(at 163.83 55.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Sim.Pins" "1=K 2=A"
-			(at 163.83 55.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ae21d42c-079f-43e5-92fa-700a3c86955b")
-		)
-		(pin "2"
-			(uuid "586aab94-70f4-46e4-b5e0-da4ad4290bc8")
-		)
-		(instances
-			(project "LottuLED"
-				(path "/cee247cf-52de-452c-b54c-e165496da152"
-					(reference "D1")
 					(unit 1)
 				)
 			)
@@ -6972,7 +6680,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "d58e5a37-f448-420c-a428-77531ac761dc")
-		(property "Reference" "R9"
+		(property "Reference" "R8"
 			(at 247.65 97.79 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7034,7 +6742,7 @@
 		(instances
 			(project "LottuLED"
 				(path "/cee247cf-52de-452c-b54c-e165496da152"
-					(reference "R9")
+					(reference "R8")
 					(unit 1)
 				)
 			)
@@ -7052,7 +6760,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "d86c1777-5bd3-4a24-a317-c38c174d2e20")
-		(property "Reference" "R4"
+		(property "Reference" "R7"
 			(at 261.62 86.3599 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7116,7 +6824,7 @@
 		(instances
 			(project "LottuLED"
 				(path "/cee247cf-52de-452c-b54c-e165496da152"
-					(reference "R4")
+					(reference "R7")
 					(unit 1)
 				)
 			)
@@ -7273,6 +6981,86 @@
 			(project "LottuLED"
 				(path "/cee247cf-52de-452c-b54c-e165496da152"
 					(reference "#FLG04")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Switch:SW_Push")
+		(at 167.64 105.41 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e5235502-6c4e-4046-87a2-c84471a8cb0f")
+		(property "Reference" "SW1"
+			(at 167.64 97.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SW_Push"
+			(at 167.64 100.33 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm"
+			(at 167.64 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 167.64 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Push button switch, generic, two pins"
+			(at 167.64 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2c08cd15-5b4f-4581-b24c-287e5d147ae1")
+		)
+		(pin "2"
+			(uuid "76199a4c-1792-43a2-b09e-1a9cf55b4de9")
+		)
+		(instances
+			(project "LottuLED"
+				(path "/cee247cf-52de-452c-b54c-e165496da152"
+					(reference "SW1")
 					(unit 1)
 				)
 			)
@@ -7534,7 +7322,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "fb214fb8-e201-403a-8b8d-5e98d6155c9d")
-		(property "Reference" "D6"
+		(property "Reference" "D5"
 			(at 237.49 58.7376 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7609,7 +7397,7 @@
 		(instances
 			(project "LottuLED"
 				(path "/cee247cf-52de-452c-b54c-e165496da152"
-					(reference "D6")
+					(reference "D5")
 					(unit 1)
 				)
 			)
