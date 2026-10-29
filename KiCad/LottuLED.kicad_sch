@@ -2288,6 +2288,249 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Transistor_BJT:BC337"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "BC337"
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+				(at 5.08 -1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" "https://diotec.com/tl_files/diotec/files/pdf/datasheets/bc337.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Description" "0.8A Ic, 45V Vce, NPN Transistor, TO-92"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Device" "NPN"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=C 2=B 3=E"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "NPN Transistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "TO?92*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "BC337_0_1"
+				(polyline
+					(pts
+						(xy -2.54 0) (xy 0.635 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 1.905) (xy 0.635 -1.905)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.27 0)
+					(radius 2.8194)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "BC337_1_1"
+				(polyline
+					(pts
+						(xy 0.635 0.635) (xy 2.54 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 -0.635) (xy 2.54 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "C"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "E"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "power:GND"
 			(power global)
 			(pin_numbers
@@ -2675,6 +2918,16 @@
 	)
 	(wire
 		(pts
+			(xy 259.08 109.22) (xy 259.08 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "29fed62d-d03a-46ca-b8f0-d33d54ae0f01")
+	)
+	(wire
+		(pts
 			(xy 190.5 105.41) (xy 190.5 110.49)
 		)
 		(stroke
@@ -2822,16 +3075,6 @@
 			(type default)
 		)
 		(uuid "6d2d9ee6-bba2-4835-8c99-e68ca7af0650")
-	)
-	(wire
-		(pts
-			(xy 259.08 99.06) (xy 259.08 104.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7d9bfc0c-d3a6-41da-9795-8655c330854f")
 	)
 	(wire
 		(pts
@@ -3135,6 +3378,16 @@
 	)
 	(wire
 		(pts
+			(xy 229.87 104.14) (xy 243.84 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dda0d23a-7fcd-467f-b120-707678588c4f")
+	)
+	(wire
+		(pts
 			(xy 64.77 52.07) (xy 110.49 52.07)
 		)
 		(stroke
@@ -3283,17 +3536,7 @@
 		)
 		(uuid "1ddbe9de-0755-4e39-9cdd-f42d2f453e6e")
 	)
-	(label "PA3_IRLED"
-		(at 259.08 78.74 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "219fa579-774c-40c5-be90-3a9906135b80")
-	)
-	(label "PB0_SW2A"
+	(label "PB0_LED5"
 		(at 81.28 63.5 0)
 		(effects
 			(font
@@ -3303,7 +3546,7 @@
 		)
 		(uuid "22272cbb-98b1-4f6f-8112-a0cb1bf087a8")
 	)
-	(label "PB2_LED5"
+	(label "PB0_LED5"
 		(at 240.03 40.64 0)
 		(effects
 			(font
@@ -3313,7 +3556,17 @@
 		)
 		(uuid "24263534-ce5a-4546-97be-5ae001b02713")
 	)
-	(label "PB3_LED6"
+	(label "PA3_IRLED"
+		(at 229.87 104.14 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "30dd1ab0-c398-44b2-b7b2-8d797c11e9fc")
+	)
+	(label "PB1_LED6"
 		(at 259.08 40.64 0)
 		(effects
 			(font
@@ -3333,7 +3586,7 @@
 		)
 		(uuid "49294188-8d78-4ba6-95fc-6142b610f522")
 	)
-	(label "PB0_SW2A"
+	(label "PA1_SW2"
 		(at 156.21 105.41 90)
 		(effects
 			(font
@@ -3353,7 +3606,7 @@
 		)
 		(uuid "5d55efd3-a851-4c73-a06a-0c892bce18bb")
 	)
-	(label "PB1_SW3A"
+	(label "PB1_LED6"
 		(at 81.28 66.04 0)
 		(effects
 			(font
@@ -3363,7 +3616,7 @@
 		)
 		(uuid "6200b769-9901-4349-9a85-80b12e2b4393")
 	)
-	(label "TX"
+	(label "PA1_SW2"
 		(at 130.81 66.04 0)
 		(effects
 			(font
@@ -3373,7 +3626,7 @@
 		)
 		(uuid "7a2a92e1-73e6-40b0-8626-49e18bfc6a8f")
 	)
-	(label "PB2_LED5"
+	(label "TX"
 		(at 81.28 68.58 0)
 		(effects
 			(font
@@ -3423,7 +3676,7 @@
 		)
 		(uuid "a2428a3d-c001-40fc-86fc-9922246710d6")
 	)
-	(label "PB1_SW3A"
+	(label "PB3_SW3"
 		(at 184.15 105.41 90)
 		(effects
 			(font
@@ -3473,7 +3726,7 @@
 		)
 		(uuid "c9db726b-b25d-42a4-90f9-9f803f545aee")
 	)
-	(label "PB3_LED6"
+	(label "PB3_SW3"
 		(at 81.28 71.12 0)
 		(effects
 			(font
@@ -3502,6 +3755,16 @@
 			(justify left bottom)
 		)
 		(uuid "e6056ef6-4d45-42f2-88aa-9a95e26e8292")
+	)
+	(label "VCC"
+		(at 259.08 78.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f29fca22-782b-4464-a9cb-e18e9345660f")
 	)
 	(label "VCC"
 		(at 41.91 29.21 0)
@@ -3623,7 +3886,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Button_Switch_THT:SW_Push_2P1T_Toggle_CK_PVA1xxH1xxxxxxV2"
 			(at 167.64 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -3788,7 +4051,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "LED_THT:LED_D5.0mm"
 			(at 201.93 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -4163,7 +4426,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Button_Switch_THT:SW_Push_2P1T_Toggle_CK_PVA1xxH1xxxxxxV2"
 			(at 195.58 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -4660,7 +4923,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "LED_THT:LED_D5.0mm"
 			(at 259.08 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -5401,7 +5664,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "LED_THT:LED_D5.0mm"
 			(at 182.88 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -5483,7 +5746,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10uF/16V"
+		(property "Value" "4.7uF/16V"
 			(at 153.67 147.7009 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5615,6 +5878,116 @@
 			(project "LottuLED"
 				(path "/cee247cf-52de-452c-b54c-e165496da152"
 					(reference "#PWR010")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Transistor_BJT:BC337")
+		(at 256.54 104.14 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "74a3dbfa-ca8d-44a2-a92e-d9158451ab16")
+		(property "Reference" "Q1"
+			(at 261.62 102.8699 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "BC337"
+			(at 261.62 105.4099 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+			(at 261.62 106.045 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(italic yes)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" "https://diotec.com/tl_files/diotec/files/pdf/datasheets/bc337.pdf"
+			(at 256.54 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Description" "0.8A Ic, 45V Vce, NPN Transistor, TO-92"
+			(at 256.54 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Device" "NPN"
+			(at 256.54 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=C 2=B 3=E"
+			(at 256.54 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "811ff171-eae2-4b6d-a470-3a6307537e72")
+		)
+		(pin "3"
+			(uuid "8d937796-4ce1-49dd-83dc-a9a1ec218caf")
+		)
+		(pin "2"
+			(uuid "08baf7e6-0e60-4d3a-8b74-20dccb5ee2e3")
+		)
+		(instances
+			(project "LottuLED"
+				(path "/cee247cf-52de-452c-b54c-e165496da152"
+					(reference "Q1")
 					(unit 1)
 				)
 			)
@@ -5768,7 +6141,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "LED_THT:LED_D5.0mm"
 			(at 220.98 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -5937,7 +6310,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q"
 			(at 30.48 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -6236,7 +6609,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 259.08 104.14 0)
+		(at 259.08 113.03 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6247,7 +6620,7 @@
 		(fields_autoplaced yes)
 		(uuid "b69ea4e7-1223-40b9-8cfd-6ab9ff55d193")
 		(property "Reference" "#PWR04"
-			(at 259.08 110.49 0)
+			(at 259.08 119.38 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6258,7 +6631,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 259.08 109.22 0)
+			(at 259.08 118.11 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6268,7 +6641,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 259.08 104.14 0)
+			(at 259.08 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6279,7 +6652,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 259.08 104.14 0)
+			(at 259.08 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6290,7 +6663,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 259.08 104.14 0)
+			(at 259.08 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6589,6 +6962,86 @@
 	)
 	(symbol
 		(lib_id "Device:R")
+		(at 247.65 104.14 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "d58e5a37-f448-420c-a428-77531ac761dc")
+		(property "Reference" "R9"
+			(at 247.65 97.79 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1k/0.25W"
+			(at 247.65 100.33 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
+			(at 247.65 105.918 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 247.65 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 247.65 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "74617090-2a1e-4b86-baf9-fa8a2a95d007")
+		)
+		(pin "1"
+			(uuid "4ac5c996-87b4-4493-851b-3085e2f29074")
+		)
+		(instances
+			(project "LottuLED"
+				(path "/cee247cf-52de-452c-b54c-e165496da152"
+					(reference "R9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
 		(at 259.08 87.63 0)
 		(unit 1)
 		(body_style 1)
@@ -6610,7 +7063,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "180R/0.25W"
+		(property "Value" "39R/0.5W"
 			(at 261.62 88.8999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7103,7 +7556,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "LED_THT:LED_D5.0mm"
 			(at 240.03 55.88 0)
 			(hide yes)
 			(show_name no)
