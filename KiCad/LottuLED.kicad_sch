@@ -5588,7 +5588,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
 			(at 47.9552 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -6043,7 +6043,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D4.7mm_W2.5mm_P5.00mm"
 			(at 65.7352 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -6109,7 +6109,7 @@
 				)
 			)
 		)
-		(property "TME" "CC-100N"
+		(property "TME" "K104K10X7RF5UH5"
 			(at 64.77 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -6559,7 +6559,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 			(at 150.8252 151.13 0)
 			(hide yes)
 			(show_name no)
@@ -6625,7 +6625,7 @@
 				)
 			)
 		)
-		(property "TME" "PF2A4R7MPN0511U"
+		(property "TME" "CE-4.7/100PHT-Y"
 			(at 149.86 147.32 0)
 			(hide yes)
 			(show_name no)
