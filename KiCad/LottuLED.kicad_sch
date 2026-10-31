@@ -2952,6 +2952,14 @@
 		(color 0 0 0 0)
 		(uuid "aabda2e1-c0d6-42fe-a875-fcb384e04206")
 	)
+	(no_connect
+		(at 30.48 31.75)
+		(uuid "3c7333cf-d7d5-47e5-bae4-a6cf50b0c550")
+	)
+	(no_connect
+		(at 20.32 31.75)
+		(uuid "cb7fc2bf-16d9-4aa4-a13f-c45f395a48b2")
+	)
 	(wire
 		(pts
 			(xy 118.11 142.24) (xy 125.73 142.24)
@@ -7374,84 +7382,6 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 30.48 31.75 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "aebdf970-207d-41ee-adb1-50c8fca672f3")
-		(property "Reference" "#PWR017"
-			(at 30.48 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 30.48 36.83 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 30.48 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 30.48 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 30.48 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "bec63a83-83df-45ba-83f6-ff9905fcf078")
-		)
-		(instances
-			(project "LottuLED"
-				(path "/cee247cf-52de-452c-b54c-e165496da152"
-					(reference "#PWR017")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
 		(at 172.72 113.03 0)
 		(unit 1)
 		(body_style 1)
@@ -7523,84 +7453,6 @@
 			(project "LottuLED"
 				(path "/cee247cf-52de-452c-b54c-e165496da152"
 					(reference "#PWR09")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 20.32 31.75 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "b214e070-15cb-40c7-aec7-5db6c895ec18")
-		(property "Reference" "#PWR016"
-			(at 20.32 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 20.32 36.83 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 20.32 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 20.32 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 20.32 31.75 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "852c7910-51f3-40e4-bc3f-6b2cc6d2474f")
-		)
-		(instances
-			(project "LottuLED"
-				(path "/cee247cf-52de-452c-b54c-e165496da152"
-					(reference "#PWR016")
 					(unit 1)
 				)
 			)
