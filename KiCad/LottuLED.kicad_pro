@@ -78,11 +78,11 @@
       ],
       "drc_exclusions": [
         [
-          "pth_inside_courtyard|122210000|90500000|094800a8-1de9-4dac-b3fa-cd4a6f5027cb|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          "pth_inside_courtyard|122210000|90500000|d4adbc7d-26b5-4089-a9a1-1c44f6dfa2c7|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
         [
-          "pth_inside_courtyard|122210000|95000000|d4adbc7d-26b5-4089-a9a1-1c44f6dfa2c7|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          "pth_inside_courtyard|122210000|97000000|e40ecba2-cce6-45d2-b916-c12b129aab9c|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
         [
@@ -110,15 +110,15 @@
           ""
         ],
         [
+          "pth_inside_courtyard|126710000|90500000|094800a8-1de9-4dac-b3fa-cd4a6f5027cb|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          ""
+        ],
+        [
+          "pth_inside_courtyard|126710000|97000000|278802a1-e570-4a69-9ced-755cc460d785|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          ""
+        ],
+        [
           "pth_inside_courtyard|127560000|105000000|b97c3b2e-ee3e-4222-8fe0-002685571a07|d056b9ad-ea70-45ce-bc73-a7142347a043",
-          ""
-        ],
-        [
-          "pth_inside_courtyard|128710000|90500000|278802a1-e570-4a69-9ced-755cc460d785|d056b9ad-ea70-45ce-bc73-a7142347a043",
-          ""
-        ],
-        [
-          "pth_inside_courtyard|128710000|95000000|e40ecba2-cce6-45d2-b916-c12b129aab9c|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
         [
@@ -170,15 +170,7 @@
           ""
         ],
         [
-          "pth_inside_courtyard|147460000|77500000|bedc3520-1372-43b7-8c44-795820fd45ed|d056b9ad-ea70-45ce-bc73-a7142347a043",
-          ""
-        ],
-        [
-          "pth_inside_courtyard|148730000|77500000|db3a8aa6-6f91-4460-99de-5c04ee11e56e|d056b9ad-ea70-45ce-bc73-a7142347a043",
-          ""
-        ],
-        [
-          "pth_inside_courtyard|150000000|77500000|66c5e44c-f424-44e2-ab0c-3dac2aa2e445|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          "pth_inside_courtyard|146190000|79237517|edf7ab25-52fc-4385-bc96-43739a286326|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
         [
@@ -190,19 +182,27 @@
           ""
         ],
         [
-          "pth_inside_courtyard|151210000|90500000|8bf4c37e-2ef6-4f3e-aef9-10871d025b5a|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          "pth_inside_courtyard|152500000|73860882|bedc3520-1372-43b7-8c44-795820fd45ed|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
         [
-          "pth_inside_courtyard|151210000|95000000|7fbbd404-7b72-4b46-b566-767f96010252|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          "pth_inside_courtyard|153210000|90500000|fd4eb32d-c6cc-4689-97e6-84905a4963f0|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
         [
-          "pth_inside_courtyard|155000000|72500000|0db96e39-70e2-4d56-96a9-6c1cb6d565ff|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          "pth_inside_courtyard|153210000|97000000|8bf4c37e-2ef6-4f3e-aef9-10871d025b5a|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
         [
-          "pth_inside_courtyard|155000000|80120000|edf7ab25-52fc-4385-bc96-43739a286326|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          "pth_inside_courtyard|153770000|73860882|db3a8aa6-6f91-4460-99de-5c04ee11e56e|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          ""
+        ],
+        [
+          "pth_inside_courtyard|153810000|79237517|0db96e39-70e2-4d56-96a9-6c1cb6d565ff|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          ""
+        ],
+        [
+          "pth_inside_courtyard|155040000|73860882|66c5e44c-f424-44e2-ab0c-3dac2aa2e445|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
         [
@@ -214,11 +214,23 @@
           ""
         ],
         [
-          "pth_inside_courtyard|157710000|90500000|fd4eb32d-c6cc-4689-97e6-84905a4963f0|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          "pth_inside_courtyard|157710000|90500000|c4dcd370-cd53-4028-928d-b3030be53873|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
         [
-          "pth_inside_courtyard|157710000|95000000|c4dcd370-cd53-4028-928d-b3030be53873|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          "pth_inside_courtyard|157710000|97000000|7fbbd404-7b72-4b46-b566-767f96010252|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          ""
+        ],
+        [
+          "silk_edge_clearance|121370000|42500000|a949e803-74b6-4c40-a33e-cf73a9a8f79c|4255945d-6176-4f1e-9be2-a7444e77dbeb",
+          ""
+        ],
+        [
+          "silk_edge_clearance|126490000|42500000|a949e803-74b6-4c40-a33e-cf73a9a8f79c|49bde58f-41f1-4596-835e-ea4e4518812f",
+          ""
+        ],
+        [
+          "silk_edge_clearance|157311646|42499999|a949e803-74b6-4c40-a33e-cf73a9a8f79c|e2974287-2ef3-43e3-b5ec-055aab3c7bfd",
           ""
         ]
       ],
@@ -401,7 +413,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": "1.0"
+      "sch_revision": "${Revision}"
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -668,14 +680,14 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.2,
+        "track_width": 0.3,
         "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "wire_width": 6
       },
       {
-        "clearance": 0.3,
+        "clearance": 0.2,
         "diff_pair_width": 0.3,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
@@ -943,7 +955,12 @@
       "LottuLED"
     ]
   ],
-  "text_variables": {},
+  "text_variables": {
+    "Author": "Petr Šatka",
+    "Comment": "Random Picker Game Kit",
+    "Name": "LottuLED",
+    "Revision": "1.0"
+  },
   "tuning_profiles": {
     "meta": {
       "version": 0

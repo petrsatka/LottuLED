@@ -5,11 +5,11 @@
 	(uuid "cee247cf-52de-452c-b54c-e165496da152")
 	(paper "A4")
 	(title_block
-		(title "LottuLED")
-		(date "2026-10-28")
-		(rev "1.0")
-		(company "Petr Šatka")
-		(comment 1 "Random Picker Kit")
+		(title "${Name}")
+		(date "2026-11-01")
+		(rev "${Revision}")
+		(company "${Author}")
+		(comment 1 "${Comment}")
 	)
 	(lib_symbols
 		(symbol "Connector:Conn_01x05_Pin"
@@ -3590,7 +3590,7 @@
 		)
 		(uuid "fb54c48b-c89a-4cfa-92b3-4fe2fac76395")
 	)
-	(label "PA6_LED3"
+	(label "PA5_LED3"
 		(at 201.93 40.64 0)
 		(effects
 			(font
@@ -3630,7 +3630,7 @@
 		)
 		(uuid "1dae9d5b-f0c7-45f2-ac80-23262dbf0719")
 	)
-	(label "PA7_LED4"
+	(label "PA7_LED1"
 		(at 130.81 81.28 0)
 		(effects
 			(font
@@ -3650,17 +3650,7 @@
 		)
 		(uuid "211bef75-f2df-4a60-bbbd-1375ff90313d")
 	)
-	(label "PB0_LED5"
-		(at 81.28 63.5 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "22272cbb-98b1-4f6f-8112-a0cb1bf087a8")
-	)
-	(label "PB0_LED5"
+	(label "PA1_LED5"
 		(at 240.03 40.64 0)
 		(effects
 			(font
@@ -3680,7 +3670,7 @@
 		)
 		(uuid "30dd1ab0-c398-44b2-b7b2-8d797c11e9fc")
 	)
-	(label "PB1_LED6"
+	(label "PB0_LED6"
 		(at 259.08 40.64 0)
 		(effects
 			(font
@@ -3700,7 +3690,7 @@
 		)
 		(uuid "49294188-8d78-4ba6-95fc-6142b610f522")
 	)
-	(label "PA1_SW1"
+	(label "PB1_SW1"
 		(at 156.21 105.41 90)
 		(effects
 			(font
@@ -3720,17 +3710,7 @@
 		)
 		(uuid "5d55efd3-a851-4c73-a06a-0c892bce18bb")
 	)
-	(label "PB1_LED6"
-		(at 81.28 66.04 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "6200b769-9901-4349-9a85-80b12e2b4393")
-	)
-	(label "PA1_SW1"
+	(label "PA1_LED5"
 		(at 130.81 66.04 0)
 		(effects
 			(font
@@ -3738,7 +3718,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "7a2a92e1-73e6-40b0-8626-49e18bfc6a8f")
+		(uuid "75d13a0f-bab0-4004-bca9-0a5d5c5a1987")
 	)
 	(label "TX"
 		(at 81.28 68.58 0)
@@ -3750,7 +3730,7 @@
 		)
 		(uuid "8009a85c-0702-4d5a-a3e9-d242450f62e8")
 	)
-	(label "PA4_LED1"
+	(label "PA4_LED4"
 		(at 130.81 73.66 0)
 		(effects
 			(font
@@ -3770,7 +3750,7 @@
 		)
 		(uuid "90a481a4-a059-4213-a87b-9a38e60cab6f")
 	)
-	(label "PA5_LED2"
+	(label "PA6_LED2"
 		(at 182.88 40.64 0)
 		(effects
 			(font
@@ -3810,6 +3790,16 @@
 		)
 		(uuid "acd4ac7c-10f5-45b8-a922-de06f922a1ac")
 	)
+	(label "PB1_SW1"
+		(at 81.28 66.04 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b1b9a51e-d17d-455b-929a-e47c09d3bf1a")
+	)
 	(label "UPDI"
 		(at 130.81 63.5 0)
 		(effects
@@ -3820,7 +3810,7 @@
 		)
 		(uuid "c016096c-fac5-4840-bef2-c6eadfbc2482")
 	)
-	(label "PA6_LED3"
+	(label "PA6_LED2"
 		(at 130.81 78.74 0)
 		(effects
 			(font
@@ -3830,7 +3820,7 @@
 		)
 		(uuid "c8cd69b6-8ace-48ef-bebc-bd3519f1d749")
 	)
-	(label "PA7_LED4"
+	(label "PA4_LED4"
 		(at 220.98 40.64 0)
 		(effects
 			(font
@@ -3850,7 +3840,7 @@
 		)
 		(uuid "d1ae907e-52b4-44f2-a8f1-0f6654a191fb")
 	)
-	(label "PA4_LED1"
+	(label "PA7_LED1"
 		(at 163.83 40.64 0)
 		(effects
 			(font
@@ -3860,7 +3850,7 @@
 		)
 		(uuid "db914928-a4af-4ba1-9e2b-0a95b0b7efc2")
 	)
-	(label "PA5_LED2"
+	(label "PA5_LED3"
 		(at 130.81 76.2 0)
 		(effects
 			(font
@@ -3869,6 +3859,16 @@
 			(justify left bottom)
 		)
 		(uuid "e6056ef6-4d45-42f2-88aa-9a95e26e8292")
+	)
+	(label "PB0_LED6"
+		(at 81.28 63.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "eaea9236-6047-4142-86c3-0e8ef5c721b7")
 	)
 	(label "VCC"
 		(at 259.08 78.74 0)
@@ -7648,7 +7648,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
+		(property "Footprint" "My:SOIC-14_3.9x8.7mm_P1.27mm_manual_soldering"
 			(at 110.49 73.66 0)
 			(hide yes)
 			(show_name no)
