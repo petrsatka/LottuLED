@@ -4035,7 +4035,7 @@
 				)
 			)
 		)
-		(property "TME" "OSNR5134B-T"
+		(property "TME" "1383SURD/S530-A3"
 			(at 163.83 55.88 90)
 			(hide yes)
 			(show_name no)
@@ -4373,7 +4373,7 @@
 				)
 			)
 		)
-		(property "TME" "OSNR5134B-T"
+		(property "TME" "1383SURD/S530-A3"
 			(at 201.93 55.88 90)
 			(hide yes)
 			(show_name no)
@@ -5425,7 +5425,7 @@
 				)
 			)
 		)
-		(property "TME" "OSNR5134B-T"
+		(property "TME" "1383SURD/S530-A3"
 			(at 259.08 55.88 90)
 			(hide yes)
 			(show_name no)
@@ -6474,7 +6474,7 @@
 				)
 			)
 		)
-		(property "TME" "OSNR5134B-T"
+		(property "TME" "1383SURD/S530-A3"
 			(at 182.88 55.88 90)
 			(hide yes)
 			(show_name no)
@@ -7116,7 +7116,7 @@
 				)
 			)
 		)
-		(property "TME" "OSNR5134B-T"
+		(property "TME" "1383SURD/S530-A3"
 			(at 220.98 55.88 90)
 			(hide yes)
 			(show_name no)
@@ -8495,7 +8495,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical"
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical"
 			(at 57.15 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -8561,7 +8561,7 @@
 				)
 			)
 		)
-		(property "TME" "ZL201-40G"
+		(property "TME" "ZL262-5SG"
 			(at 57.15 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -8829,7 +8829,7 @@
 				)
 			)
 		)
-		(property "TME" "OSNR5134B-T"
+		(property "TME" "1383SURD/S530-A3"
 			(at 240.03 55.88 90)
 			(hide yes)
 			(show_name no)

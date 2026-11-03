@@ -725,7 +725,7 @@
     "last_paths": {
       "idf": "",
       "netlist": "",
-      "plot": "",
+      "plot": "FabricationData/",
       "specctra_dsn": "",
       "step": "",
       "vrml": ""

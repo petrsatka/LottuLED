@@ -97,7 +97,7 @@
 		(capping no)
 		(filling no)
 		(pcbplotparams
-			(layerselection 0x00000000_00000000_55555555_5755f5ff)
+			(layerselection 0x00000000_00000000_55555555_575555ff)
 			(plot_on_all_layers_selection 0x00000000_00000000_00000000_00000000)
 			(disableapertmacros no)
 			(usegerberextensions no)
@@ -128,9 +128,9 @@
 			(subtractmaskfromsilk no)
 			(outputformat 1)
 			(mirror no)
-			(drillshape 1)
+			(drillshape 0)
 			(scaleselection 1)
-			(outputdirectory "")
+			(outputdirectory "FabricationData/")
 		)
 	)
 	(property "Author" "Petr Šatka")
@@ -8317,14 +8317,14 @@
 			)
 		)
 	)
-	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical"
+	(footprint "Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "e226148b-e680-4299-adfb-6d31fef3dc20")
 		(at 122.48 105 90)
-		(descr "Through hole straight pin header, 1x05, 2.54mm pitch, single row")
-		(tags "Through hole pin header THT 1x05 2.54mm single row")
+		(descr "Through hole straight socket strip, 1x05, 2.54mm pitch, single row (from Kicad 4.0.7), script generated")
+		(tags "Through hole socket strip THT 1x05 2.54mm single row")
 		(property "Reference" "J1"
-			(at 0 -2.38 90)
+			(at 0 -2.77 90)
 			(layer "F.SilkS")
 			(uuid "93fd62d9-35bc-4621-a395-8f456c40f217")
 			(effects
@@ -8335,7 +8335,7 @@
 			)
 		)
 		(property "Value" "Conn_01x05_Pin"
-			(at 0 12.54 90)
+			(at 0 12.93 90)
 			(layer "F.Fab")
 			(uuid "de7e65eb-ec1e-4c91-91dc-2113cc13363b")
 			(effects
@@ -8372,7 +8372,7 @@
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "d18c8d02-2d7a-48ab-b61a-7c14e3e87e2a")
+			(uuid "70113f8f-c37a-482d-ac06-aac55b32f019")
 			(effects
 				(font
 					(size 1 1)
@@ -8385,7 +8385,7 @@
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "5c274257-d5e9-4281-a07f-cc9a5b97c9a2")
+			(uuid "eca3bf63-8e07-4155-b578-afe30305d1a0")
 			(effects
 				(font
 					(size 1 1)
@@ -8398,7 +8398,7 @@
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "013d0717-2029-48a4-b0c8-b3d42dc3c29d")
+			(uuid "58aeab6b-c05e-4010-9c49-9d1851f96e0e")
 			(effects
 				(font
 					(size 1 1)
@@ -8411,7 +8411,7 @@
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "9b32fda0-4bb7-4f55-a888-c5265bbc8da6")
+			(uuid "8396ff4a-599d-4d78-bfbe-206b43977908")
 			(effects
 				(font
 					(size 1 1)
@@ -8432,38 +8432,8 @@
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -1.38 -1.38)
-			(end 0 -1.38)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "fb64a142-5888-490c-93f1-12452728e1ef")
-		)
-		(fp_line
-			(start -1.38 0)
-			(end -1.38 -1.38)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "978fa6b2-6e2a-423b-8d04-282280e83920")
-		)
-		(fp_line
-			(start 1.38 1.27)
-			(end 1.38 11.54)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "e7ea3fdf-06bd-4e5e-acc1-104f26d18e50")
-		)
-		(fp_line
-			(start -1.38 1.27)
-			(end 1.38 1.27)
+			(start 1.33 -1.33)
+			(end 1.33 0)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -8472,8 +8442,48 @@
 			(uuid "84585ae8-c77c-480a-ba0f-4e4bbcb1a7dd")
 		)
 		(fp_line
-			(start -1.38 1.27)
-			(end -1.38 11.54)
+			(start 0 -1.33)
+			(end 1.33 -1.33)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "fb64a142-5888-490c-93f1-12452728e1ef")
+		)
+		(fp_line
+			(start 1.33 1.27)
+			(end 1.33 11.49)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "e7ea3fdf-06bd-4e5e-acc1-104f26d18e50")
+		)
+		(fp_line
+			(start -1.33 1.27)
+			(end 1.33 1.27)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "1a31cc3e-0688-4154-8dc9-8592fe8e2075")
+		)
+		(fp_line
+			(start -1.33 1.27)
+			(end -1.33 11.49)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "978fa6b2-6e2a-423b-8d04-282280e83920")
+		)
+		(fp_line
+			(start -1.33 11.49)
+			(end 1.33 11.49)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -8482,39 +8492,48 @@
 			(uuid "d3535abe-9fa7-4767-a556-da63adced902")
 		)
 		(fp_line
-			(start -1.38 11.54)
-			(end 1.38 11.54)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "1a31cc3e-0688-4154-8dc9-8592fe8e2075")
-		)
-		(fp_rect
-			(start -1.77 -1.77)
+			(start 1.77 -1.77)
 			(end 1.77 11.93)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
-			(fill no)
 			(layer "F.CrtYd")
-			(uuid "901b9b0e-881b-4745-8b75-e97a2ddc311a")
+			(uuid "ca9823b3-4a28-40d1-96c1-b15276f5bc89")
 		)
 		(fp_line
-			(start 1.27 -1.27)
-			(end 1.27 11.43)
+			(start -1.77 -1.77)
+			(end 1.77 -1.77)
 			(stroke
-				(width 0.1)
+				(width 0.05)
 				(type solid)
 			)
-			(layer "F.Fab")
-			(uuid "d2afc5b8-74b4-49d6-9eba-ad0c5b758770")
+			(layer "F.CrtYd")
+			(uuid "20188c4f-fd80-4946-8c27-b0455493438d")
 		)
 		(fp_line
-			(start -0.635 -1.27)
-			(end 1.27 -1.27)
+			(start 1.77 11.93)
+			(end -1.77 11.93)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "fa491042-f913-44fb-a0f7-c73c12c3c853")
+		)
+		(fp_line
+			(start -1.77 11.93)
+			(end -1.77 -1.77)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "3d7a014b-fdd3-47d2-9f3b-0964ab26be7d")
+		)
+		(fp_line
+			(start 0.635 -1.27)
+			(end 1.27 -0.635)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -8523,14 +8542,24 @@
 			(uuid "35c2e3b8-e21f-442a-a184-20aebd232303")
 		)
 		(fp_line
-			(start -1.27 -0.635)
-			(end -0.635 -1.27)
+			(start -1.27 -1.27)
+			(end 0.635 -1.27)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
 			(uuid "282f1304-4171-4a7b-8af0-c572e7aea2ec")
+		)
+		(fp_line
+			(start 1.27 -0.635)
+			(end 1.27 11.43)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "d2afc5b8-74b4-49d6-9eba-ad0c5b758770")
 		)
 		(fp_line
 			(start 1.27 11.43)
@@ -8544,7 +8573,7 @@
 		)
 		(fp_line
 			(start -1.27 11.43)
-			(end -1.27 -0.635)
+			(end -1.27 -1.27)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -8619,7 +8648,7 @@
 			(uuid "150a050d-3f64-4613-a63d-7c1193c177da")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x05_P2.54mm_Vertical.step"
+		(model "${KICAD10_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step"
 			(offset
 				(xyz 0 0 0)
 			)
