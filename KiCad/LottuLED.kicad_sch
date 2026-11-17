@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "${Name}")
-		(date "2026-11-01")
+		(date "2026-11-17")
 		(rev "${Revision}")
 		(company "${Author}")
 		(comment 1 "${Comment}")
@@ -2185,7 +2185,7 @@
 						(type background)
 					)
 				)
-				(pin no_connect line
+				(pin passive line
 					(at 0 -2.54 0)
 					(length 5.08)
 					(name "NC"
@@ -2982,7 +2982,7 @@
 	)
 	(wire
 		(pts
-			(xy 62.23 124.46) (xy 67.31 124.46)
+			(xy 62.23 124.46) (xy 66.04 124.46)
 		)
 		(stroke
 			(width 0)
@@ -3022,6 +3022,16 @@
 	)
 	(wire
 		(pts
+			(xy 25.4 31.75) (xy 25.4 57.15)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "162e57e7-749b-4ac8-bb72-2a0f868d08f3")
+	)
+	(wire
+		(pts
 			(xy 201.93 59.69) (xy 201.93 63.5)
 		)
 		(stroke
@@ -3039,16 +3049,6 @@
 			(type default)
 		)
 		(uuid "1b66a51c-cf8e-414e-aa0c-95adea62cde2")
-	)
-	(wire
-		(pts
-			(xy 25.4 31.75) (xy 25.4 41.91)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1c1fbcb6-baa0-497d-a4a2-c65d879b9ed1")
 	)
 	(wire
 		(pts
@@ -3089,6 +3089,16 @@
 			(type default)
 		)
 		(uuid "31815569-774d-4a47-9f83-19454944b952")
+	)
+	(wire
+		(pts
+			(xy 27.94 31.75) (xy 27.94 41.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "366643c3-c053-463e-b157-08e9442c854e")
 	)
 	(wire
 		(pts
@@ -3152,7 +3162,7 @@
 	)
 	(wire
 		(pts
-			(xy 25.4 54.61) (xy 25.4 52.07)
+			(xy 27.94 54.61) (xy 27.94 52.07)
 		)
 		(stroke
 			(width 0)
@@ -3332,7 +3342,7 @@
 	)
 	(wire
 		(pts
-			(xy 62.23 116.84) (xy 67.31 116.84)
+			(xy 62.23 116.84) (xy 74.93 116.84)
 		)
 		(stroke
 			(width 0)
@@ -3352,23 +3362,13 @@
 	)
 	(wire
 		(pts
-			(xy 62.23 119.38) (xy 67.31 119.38)
+			(xy 62.23 119.38) (xy 66.04 119.38)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "a72403cf-15f3-4f07-90fd-a8b51472a863")
-	)
-	(wire
-		(pts
-			(xy 27.94 31.75) (xy 27.94 39.37)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a88243f7-7fa9-42f5-b698-f4840a37a0d9")
 	)
 	(wire
 		(pts
@@ -3389,16 +3389,6 @@
 			(type default)
 		)
 		(uuid "ad1658cc-9a1b-40b0-9314-1648a39cdbec")
-	)
-	(wire
-		(pts
-			(xy 27.94 39.37) (xy 36.83 39.37)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b525b9ce-aa1d-4e71-bfae-0204a435b1d6")
 	)
 	(wire
 		(pts
@@ -3562,6 +3552,16 @@
 	)
 	(wire
 		(pts
+			(xy 22.86 31.75) (xy 22.86 52.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e8cd8941-f5ed-4a8d-a9dd-6603f26fabbd")
+	)
+	(wire
+		(pts
 			(xy 220.98 44.45) (xy 220.98 40.64)
 		)
 		(stroke
@@ -3610,15 +3610,15 @@
 		)
 		(uuid "13c99d82-8774-4f7f-8769-3c8048354c0f")
 	)
-	(label "VCC"
-		(at 67.31 116.84 0)
+	(label "PRG_VCC"
+		(at 22.86 52.07 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
-		(uuid "1961f596-58f8-421d-8b3b-75c356c95d2e")
+		(uuid "197a93ca-aa85-468d-bcc2-58acb4b86d2f")
 	)
 	(label "PA2_RCVR_DATA"
 		(at 121.92 147.32 0)
@@ -3641,12 +3641,12 @@
 		(uuid "1ddbe9de-0755-4e39-9cdd-f42d2f453e6e")
 	)
 	(label "VCC"
-		(at 36.83 39.37 0)
+		(at 25.4 57.15 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "211bef75-f2df-4a60-bbbd-1375ff90313d")
 	)
@@ -3670,6 +3670,16 @@
 		)
 		(uuid "30dd1ab0-c398-44b2-b7b2-8d797c11e9fc")
 	)
+	(label "PRG_VCC"
+		(at 74.93 116.84 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "31abbced-826c-4c4a-9865-3a53f1ea2e67")
+	)
 	(label "PB0_LED6"
 		(at 259.08 40.64 0)
 		(effects
@@ -3681,7 +3691,7 @@
 		(uuid "48a5e39b-e225-445f-9b35-931cc50c6341")
 	)
 	(label "UPDI"
-		(at 67.31 119.38 0)
+		(at 66.04 119.38 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3761,7 +3771,7 @@
 		(uuid "9758652d-f505-4f0b-9d22-4cf2d3e3281f")
 	)
 	(label "TX"
-		(at 67.31 124.46 0)
+		(at 66.04 124.46 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5585,7 +5595,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10uF/16V"
+		(property "Value" "10uF/63V"
 			(at 50.8 66.4209 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5596,7 +5606,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 			(at 47.9552 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -5662,7 +5672,7 @@
 				)
 			)
 		)
-		(property "TME" "ECEA1CKA100"
+		(property "TME" "PF1J100MNN0511U"
 			(at 46.99 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -6771,7 +6781,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline_Wide"
 			(at 261.62 106.045 0)
 			(hide yes)
 			(show_name no)
@@ -6893,7 +6903,7 @@
 	)
 	(symbol
 		(lib_id "Device:Battery")
-		(at 25.4 46.99 0)
+		(at 27.94 46.99 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6904,7 +6914,7 @@
 		(fields_autoplaced yes)
 		(uuid "850f2d6f-fb8d-44ea-b124-5d4247feaaff")
 		(property "Reference" "BT1"
-			(at 29.21 45.1484 0)
+			(at 31.75 45.1484 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6915,7 +6925,7 @@
 			)
 		)
 		(property "Value" "3xAAA"
-			(at 29.21 47.6884 0)
+			(at 31.75 47.6884 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6926,7 +6936,7 @@
 			)
 		)
 		(property "Footprint" "Battery:BatteryHolder_Keystone_2479_3xAAA"
-			(at 25.4 45.466 90)
+			(at 27.94 45.466 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6937,7 +6947,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 25.4 45.466 90)
+			(at 27.94 45.466 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6948,7 +6958,7 @@
 			)
 		)
 		(property "Description" "Multiple-cell battery"
-			(at 25.4 46.99 0)
+			(at 27.94 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6959,7 +6969,7 @@
 			)
 		)
 		(property "Sim.Device" "V"
-			(at 25.4 46.99 0)
+			(at 27.94 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6970,7 +6980,7 @@
 			)
 		)
 		(property "Sim.Type" "DC"
-			(at 25.4 46.99 0)
+			(at 27.94 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6981,7 +6991,7 @@
 			)
 		)
 		(property "Sim.Pins" "1=+ 2=-"
-			(at 25.4 46.99 0)
+			(at 27.94 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6992,7 +7002,7 @@
 			)
 		)
 		(property "LCSC Part" ""
-			(at 25.4 46.99 0)
+			(at 27.94 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7003,7 +7013,7 @@
 			)
 		)
 		(property "MPN" ""
-			(at 25.4 46.99 0)
+			(at 27.94 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7014,7 +7024,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 25.4 46.99 0)
+			(at 27.94 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7857,7 +7867,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 25.4 54.61 0)
+		(at 27.94 54.61 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7868,7 +7878,7 @@
 		(fields_autoplaced yes)
 		(uuid "cc84276f-46c0-4fe8-8b58-a36964012f3c")
 		(property "Reference" "#PWR08"
-			(at 25.4 60.96 0)
+			(at 27.94 60.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7879,7 +7889,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 25.4 59.69 0)
+			(at 27.94 59.69 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7889,7 +7899,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 25.4 54.61 0)
+			(at 27.94 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7900,7 +7910,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 25.4 54.61 0)
+			(at 27.94 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7911,7 +7921,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 25.4 54.61 0)
+			(at 27.94 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

@@ -40,8 +40,8 @@
         "other_text_upright": false,
         "pads": {
           "drill": 0.8,
-          "height": 1.27,
-          "width": 1.27
+          "height": 2.0,
+          "width": 1.6
         },
         "silk_line_width": 0.1,
         "silk_text_italic": false,
@@ -86,10 +86,6 @@
           ""
         ],
         [
-          "pth_inside_courtyard|122480000|105000000|918e473b-4a46-48c5-877f-5ec8a7e379b5|d056b9ad-ea70-45ce-bc73-a7142347a043",
-          ""
-        ],
-        [
           "pth_inside_courtyard|123210000|90500000|d4adbc7d-26b5-4089-a9a1-1c44f6dfa2c7|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
@@ -103,14 +99,6 @@
         ],
         [
           "pth_inside_courtyard|125000000|80000000|9564723e-060d-46f0-a507-d80c83c248c3|d056b9ad-ea70-45ce-bc73-a7142347a043",
-          ""
-        ],
-        [
-          "pth_inside_courtyard|125020000|105000000|17759d58-0260-4212-a452-517c28630dce|d056b9ad-ea70-45ce-bc73-a7142347a043",
-          ""
-        ],
-        [
-          "pth_inside_courtyard|127560000|105000000|b97c3b2e-ee3e-4222-8fe0-002685571a07|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
         [
@@ -130,14 +118,6 @@
           ""
         ],
         [
-          "pth_inside_courtyard|130100000|105000000|c44416cf-a618-4526-b2a4-a8238e4519aa|d056b9ad-ea70-45ce-bc73-a7142347a043",
-          ""
-        ],
-        [
-          "pth_inside_courtyard|132640000|105000000|150a050d-3f64-4613-a63d-7c1193c177da|d056b9ad-ea70-45ce-bc73-a7142347a043",
-          ""
-        ],
-        [
           "pth_inside_courtyard|136460000|60880000|29ae7d7b-cf53-407c-9036-9f866e4c2d79|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
@@ -154,7 +134,7 @@
           ""
         ],
         [
-          "pth_inside_courtyard|140737401|74000000|920b66d8-8aee-44d6-8b7d-a4afa049c586|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          "pth_inside_courtyard|141237401|74000000|920b66d8-8aee-44d6-8b7d-a4afa049c586|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
         [
@@ -194,15 +174,11 @@
           ""
         ],
         [
-          "pth_inside_courtyard|153770000|73860882|db3a8aa6-6f91-4460-99de-5c04ee11e56e|d056b9ad-ea70-45ce-bc73-a7142347a043",
-          ""
-        ],
-        [
           "pth_inside_courtyard|153810000|79237517|0db96e39-70e2-4d56-96a9-6c1cb6d565ff|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
         [
-          "pth_inside_courtyard|155040000|73860882|66c5e44c-f424-44e2-ab0c-3dac2aa2e445|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          "pth_inside_courtyard|155040000|73860882|db3a8aa6-6f91-4460-99de-5c04ee11e56e|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
         [
@@ -222,15 +198,19 @@
           ""
         ],
         [
-          "silk_edge_clearance|121370000|42500000|a949e803-74b6-4c40-a33e-cf73a9a8f79c|4255945d-6176-4f1e-9be2-a7444e77dbeb",
+          "pth_inside_courtyard|157580000|73860882|66c5e44c-f424-44e2-ab0c-3dac2aa2e445|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
         [
-          "silk_edge_clearance|126490000|42500000|a949e803-74b6-4c40-a33e-cf73a9a8f79c|49bde58f-41f1-4596-835e-ea4e4518812f",
+          "silk_edge_clearance|121980000|46100000|9ef32f0f-0a2f-4306-935a-f375e44c75cc|4255945d-6176-4f1e-9be2-a7444e77dbeb",
           ""
         ],
         [
-          "silk_edge_clearance|157311646|42499999|a949e803-74b6-4c40-a33e-cf73a9a8f79c|e2974287-2ef3-43e3-b5ec-055aab3c7bfd",
+          "silk_edge_clearance|127100000|46100000|9ef32f0f-0a2f-4306-935a-f375e44c75cc|49bde58f-41f1-4596-835e-ea4e4518812f",
+          ""
+        ],
+        [
+          "silk_edge_clearance|153728353|42499999|84fd9095-5fc7-4cee-973b-5c63b358d70e|e2974287-2ef3-43e3-b5ec-055aab3c7bfd",
           ""
         ]
       ],
@@ -264,7 +244,7 @@
         "items_not_allowed": "error",
         "length_out_of_range": "error",
         "lib_footprint_issues": "warning",
-        "lib_footprint_mismatch": "warning",
+        "lib_footprint_mismatch": "ignore",
         "malformed_courtyard": "error",
         "microvia_drill_out_of_range": "error",
         "mirrored_text_on_front_layer": "warning",
@@ -327,7 +307,7 @@
           "td_onpthpad": true,
           "td_onroundshapesonly": false,
           "td_onsmdpad": true,
-          "td_ontrackend": false,
+          "td_ontrackend": true,
           "td_onvia": true
         }
       ],
@@ -359,7 +339,7 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
-          "td_enabled": false,
+          "td_enabled": true,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -672,7 +652,7 @@
         "clearance": 0.2,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
+        "diff_pair_width": 0.3,
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
@@ -680,7 +660,7 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.3,
+        "track_width": 0.6,
         "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3,
@@ -695,10 +675,10 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.5,
+        "track_width": 0.6,
         "tuning_profile": "",
-        "via_diameter": 0.8,
-        "via_drill": 0.4
+        "via_diameter": 0.6,
+        "via_drill": 0.3
       }
     ],
     "meta": {
@@ -959,7 +939,7 @@
     "Author": "Petr Šatka",
     "Comment": "Random Picker Game Kit",
     "Name": "LottuLED",
-    "Revision": "1.0"
+    "Revision": "1.1"
   },
   "tuning_profiles": {
     "meta": {
