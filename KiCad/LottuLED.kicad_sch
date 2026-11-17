@@ -7965,7 +7965,7 @@
 				)
 			)
 		)
-		(property "Value" "1k/0.25W"
+		(property "Value" "560R/0.25W"
 			(at 247.65 100.33 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8041,7 +8041,7 @@
 				)
 			)
 		)
-		(property "TME" "CF1/4W-1K"
+		(property "TME" "CF1/4W-560R"
 			(at 247.65 104.14 90)
 			(hide yes)
 			(show_name no)
@@ -8090,7 +8090,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "39R/0.5W"
+		(property "Value" "27R/0.5W"
 			(at 261.62 88.8999 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8167,7 +8167,7 @@
 				)
 			)
 		)
-		(property "TME" "CF1/2WS-39R"
+		(property "TME" "CF1/2WS-27R"
 			(at 259.08 87.63 0)
 			(hide yes)
 			(show_name no)
