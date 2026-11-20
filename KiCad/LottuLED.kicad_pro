@@ -178,7 +178,7 @@
           ""
         ],
         [
-          "pth_inside_courtyard|155040000|73860882|db3a8aa6-6f91-4460-99de-5c04ee11e56e|d056b9ad-ea70-45ce-bc73-a7142347a043",
+          "pth_inside_courtyard|155040000|73060882|db3a8aa6-6f91-4460-99de-5c04ee11e56e|d056b9ad-ea70-45ce-bc73-a7142347a043",
           ""
         ],
         [
@@ -220,7 +220,7 @@
       "rule_severities": {
         "annular_width": "error",
         "clearance": "error",
-        "connection_width": "warning",
+        "connection_width": "error",
         "copper_edge_clearance": "error",
         "copper_sliver": "warning",
         "courtyards_overlap": "error",
@@ -236,7 +236,7 @@
         "footprint_symbol_mismatch": "warning",
         "footprint_type_mismatch": "ignore",
         "hole_clearance": "error",
-        "hole_to_hole": "warning",
+        "hole_to_hole": "error",
         "holes_co_located": "warning",
         "invalid_outline": "error",
         "isolated_copper": "warning",
@@ -279,16 +279,17 @@
         "unconnected_items": "error",
         "unresolved_variable": "error",
         "via_dangling": "warning",
+        "via_diameter": "error",
         "zones_intersect": "error"
       },
       "rules": {
         "max_error": 0.005,
-        "min_clearance": 0.0,
-        "min_connection": 0.0,
+        "min_clearance": 0.2,
+        "min_connection": 0.2,
         "min_copper_edge_clearance": 0.5,
         "min_groove_width": 0.0,
         "min_hole_clearance": 0.25,
-        "min_hole_to_hole": 0.25,
+        "min_hole_to_hole": 0.2,
         "min_microvia_diameter": 0.2,
         "min_microvia_drill": 0.1,
         "min_resolved_spokes": 2,
@@ -297,8 +298,8 @@
         "min_text_thickness": 0.08,
         "min_through_hole_diameter": 0.3,
         "min_track_width": 0.2,
-        "min_via_annular_width": 0.1,
-        "min_via_diameter": 0.5,
+        "min_via_annular_width": 0.12,
+        "min_via_diameter": 0.54,
         "solder_mask_to_copper_clearance": 0.0,
         "use_height_for_length_calcs": true
       },
