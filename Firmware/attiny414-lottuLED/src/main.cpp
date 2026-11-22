@@ -178,6 +178,32 @@ static void doLightRxAction() {
   buttonEnable();
 }
 
+// Receiving the TIMER code (TIMER mode): starts a LED countdown. During
+// the whole action RX and both buttons are disabled (same as in
+// doDiceAction) and nothing is sent. All 6 LEDs light at once; every
+// 5 s one LED goes dark (6, 5, 4, ... counting the ones still lit).
+// After the last LED goes off, all LEDs blink for 5 s as the closing
+// effect. Blocking run - the countdown finishes before it returns.
+static void doTimerRxAction() {
+  buttonDisable();
+  irRxDisable();
+
+  showNumber(MODE_LEDS_LEN);                // all 6 LEDs lit
+  for (uint8_t i = MODE_LEDS_LEN; i > 0; i--) {
+    delay(5000UL);                          // one LED per 5 s
+    digitalWrite(MODE_LEDS[i - 1], LOW);    // turn this one off
+  }
+
+  for (uint8_t i = 0; i < 25; i++) {        // closing flash: 25 x 200 ms = 5 s
+    showNumber((i % 2) ? 0 : MODE_LEDS_LEN); // all LEDs blink together
+    delay(200);
+  }
+  showNumber(0);                             // dark until the next action/mode change
+
+  irRxEnable();
+  buttonEnable();
+}
+
 // DETECTOR mode: indication of IR signal presence on the TSOP. The TSOP
 // output is LOW while it receives the carrier, HIGH when idle. Short
 // bursts would just flicker when reading the level each loop() pass, so
@@ -199,12 +225,13 @@ static void doDetectorIndication() {
 }
 
 // Action for a received code. Evaluated only in the mode the code
-// belongs to (DICE = 0, MORSE = 1, LIGHT = 2, mode order matches
-// onActionButton); in other modes the received code is ignored. The DICE
-// code starts the same action as DICE mode on button press, except
-// nothing is sent; the MORSE code lights all LEDs while the peer
+// belongs to (DICE = 0, MORSE = 1, LIGHT = 2, TIMER = 5, mode order
+// matches onActionButton); in other modes the received code is ignored.
+// The DICE code starts the same action as DICE mode on button press,
+// except nothing is sent; the MORSE code lights all LEDs while the peer
 // transmits; the LIGHT code toggles all LEDs based on the current state
-// (see doLightRxAction). The TIMER code has no RX action.
+// (see doLightRxAction); the TIMER code starts the LED countdown (see
+// doTimerRxAction).
 static void onCodeReceived(uint8_t code) {
   switch (code) {
     case CMD_DICE:
@@ -215,6 +242,9 @@ static void onCodeReceived(uint8_t code) {
       break;
     case CMD_LIGHT:
       if (mode == 2) doLightRxAction();     // mode 2 = LIGHT
+      break;
+    case CMD_TIMER:
+      if (mode == 5) doTimerRxAction();     // mode 5 = TIMER
       break;
   }
 }
