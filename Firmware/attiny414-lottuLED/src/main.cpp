@@ -269,6 +269,7 @@ static uint8_t  gameTarget, gameAim;       // LED indices 0..5
 static int8_t   gameDir;                   // sweep direction (+1 / -1)
 static uint8_t  gameStepMs;                // current step (ms), shrinks per hit
 static uint32_t gameNextMs;                // millis() stamp of the next step
+static bool     gameStarted = false;       // first action press spawns the game
 
 // Fresh round: random target that never sits at the aimer position, all
 // LEDs cleared first so nothing survives from the previous round. Both
@@ -283,12 +284,12 @@ static void gameSpawn(uint8_t target) {
   gameNextMs = millis() + gameStepMs;
 }
 
-// Entering mode 5 (button or setup restore): fresh game, default speed.
-// RX is disabled for the whole mode.
+// Entering mode 5 arms the game: the mode LED lights (handled by the
+// caller), the receiver stays muted and the first action press spawns
+// a fresh game with the default speed.
 static void gameEnter() {
-  irRxDisable();
+  gameStarted = true;
   gameStepMs = GAME_STEP_START;
-  delay(1500);  // wait for the first random number to be different from the aim
   gameSpawn(random(0, MODE_LEDS_LEN));
 }
 
@@ -307,13 +308,18 @@ static void gamePoll() {
   gameNextMs = millis() + gameStepMs;
 }
 
-// Action button in mode 5. Hit: all LEDs blink, the step shrinks. Miss:
-// the aim LED blinks (target keeps burning). Both paths then restart the
-// aim from the beginning and spawn the next round fresh. Blocking blinks
-// are fine - callbacks run in the main loop (see buttons.cpp).
+// Action button in mode 5. The first press spawns the fresh game; from
+// then on: hit -> all LEDs blink, the step shrinks; miss -> the aim LED
+// blinks (target keeps burning), the aim restarts from the beginning
+// (same target, same speed). Blocking blinks are fine - callbacks run
+// in the main loop (see buttons.cpp).
 static void gameOnAction(bool pressed) {
   uint8_t i;
   if (!pressed) return;
+  if (!gameStarted) {                      // first press: start the game
+    gameEnter();
+    return;
+  }
   if (gameAim == gameTarget) {             // hit: blink all
     for (i = 0; i < 7; i++) {
       delay(150);
@@ -362,21 +368,23 @@ static void onCodeReceived(uint8_t code) {
 // switch (contact opening is typically short, so a single press usually
 // has just one). After MODE_LEDS_LEN-1 the mode wraps to 0 - the first
 // LED lights, when the last one was lit. Only the current mode LED is
-// lit, all the others stay dark - except SHOOTER (mode 5), which spawns
-// a fresh game instead of the static LED and keeps the receiver muted;
-// leaving mode 5 re-enables it. Switching need not care about ongoing
-// continuous TX: while the action button (morse) is held, the buttons
-// module drops all presses of the other buttons.
+// lit, all the others stay dark - except SHOOTER (mode 5), which keeps
+// only its mode LED lit and the receiver muted; the game spawns on the
+// first action press and leaving mode 5 re-enables the receiver.
+// Switching need not care about ongoing continuous TX: while the action
+// button (morse) is held, the buttons module drops all presses of the
+// other buttons.
 static void onModeButton(bool pressed) {
   if (pressed) return;
   lastModeChangeMs = millis();             // for the next action to know the time since the last mode change
   mode                   = (mode + 1) % MODE_LEDS_LEN;
   detectorSeen           = false;            // DETECTOR: waiting for first signal
-  showNumber(0);             // SHOOTER: fresh game, RX off
+  showNumber(0);
   ledWrite(mode, true);
   if (mode == 5) {
-    gameEnter();
-  } else {  
+    irRxDisable();                         // SHOOTER: muted, waiting for the first shot
+    gameStarted = false;
+  } else {
     irRxEnable();
   }
 
@@ -425,12 +433,14 @@ void setup() {
   PORTA.OUTCLR = 0xF2;                       // all dark
   PORTB.OUTCLR = 1;
   // Restore the last selected mode from EEPROM (fresh / out-of-range /
-  // corrupt slot -> mode 0). Mode 5 boots straight into a fresh SHOOTER
-  // game, other modes light their mode LED as usual.
+  // corrupt slot -> mode 0). Mode 5 boots with its mode LED - the game
+  // itself starts on the first action press; other modes light their
+  // mode LED as usual.
   uint8_t saved = 0;
   EEPROM.get(MODE_EEPROM_ADDR, saved);
   if (saved < MODE_LEDS_LEN) mode = saved;
-  if (mode == 5) gameEnter(); else ledWrite(mode, true);
+  if (mode == 5) irRxDisable();            // SHOOTER: muted, waiting
+  ledWrite(mode, true);
 
   buttonInit(PIN_PB3, onModeButton);
   buttonInit(PIN_PB1, onActionButton);
@@ -443,7 +453,7 @@ void loop() {
   // DETECTOR_SETTLE_MS after the last mode change. Unsigned subtraction is
   // rollover-safe at the millis() wrap.
   if (mode == 3 && millis() - lastModeChangeMs > DETECTOR_SETTLE_MS) doDetectorIndication();
-  if (mode == 5) gamePoll();               // SHOOTER: running aim LED
+  if (mode == 5 && gameStarted) gamePoll(); // SHOOTER: running aim LED (spawns on the first press)
 
   uint8_t code;
   if (irRxGetCommand(&code)) onCodeReceived(code);
