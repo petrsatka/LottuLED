@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <EEPROM.h>
 #include "ir_protocol.h"
 #include "ir_tx.h"
 #include "ir_rx.h"
@@ -21,6 +22,19 @@ static const uint8_t MODE_LEDS[] = {
   PIN_PA7, PIN_PA6, PIN_PA5, PIN_PA4, PIN_PA1, PIN_PB0
 };
 #define MODE_LEDS_LEN (sizeof(MODE_LEDS) / sizeof(MODE_LEDS[0]))
+
+// EEPROM slot of the last selected mode: written on every mode change,
+// restored in setup(). The EESAVE fuse is OFF (platformio.ini), so every
+// chip erase - including a firmware re-flash upload - wipes the EEPROM
+// back to all-1s; the restore below then reads an invalid byte and falls
+// back to mode 0 (no trust in the fresh-chip content is needed).
+#define MODE_EEPROM_ADDR 0
+
+// Boot settle time (ms): the TSOP38428 has a power-up transient (output
+// LOW / jitter while AGC settles, see the detector blip mystery), and
+// rxEnable() also seeds a synthetic last-edge stamp. DETECTOR therefore
+// starts counting signals only after DETECTOR_SETTLE_MS from boot.
+#define DETECTOR_SETTLE_MS 1000UL
 
 // Current mode (0..MODE_LEDS_LEN-1), changed by the PB3 button.
 static uint8_t mode = 0;
@@ -225,7 +239,7 @@ static void doDetectorIndication() {
 }
 
 // Action for a received code. Evaluated only in the mode the code
-// belongs to (DICE = 0, MORSE = 1, LIGHT = 2, TIMER = 5, mode order
+// belongs to (DICE = 0, MORSE = 1, LIGHT = 2, TIMER = 4, mode order
 // matches onActionButton); in other modes the received code is ignored.
 // The DICE code starts the same action as DICE mode on button press,
 // except nothing is sent; the MORSE code lights all LEDs while the peer
@@ -244,7 +258,7 @@ static void onCodeReceived(uint8_t code) {
       if (mode == 2) doLightRxAction();     // mode 2 = LIGHT
       break;
     case CMD_TIMER:
-      if (mode == 5) doTimerRxAction();     // mode 5 = TIMER
+      if (mode == 4) doTimerRxAction();     // mode 4 = TIMER (moved from 5)
       break;
   }
 }
@@ -267,6 +281,12 @@ static void onModeButton(bool pressed) {
   detectorSeen           = false;            // DETECTOR: waiting for first signal
   showNumber(0);
   digitalWrite(MODE_LEDS[mode], HIGH);
+
+  // Persist the last selected mode. EEPROM.put rewrites only bytes that
+  // differ (update semantics), and a blocking ~ms write is fine here -
+  // callbacks run in the main loop (see buttons.cpp), same as the other
+  // blocking actions.
+  EEPROM.put(MODE_EEPROM_ADDR, mode);
 }
 
 // Action button (PB1): picks the action by the current mode. The
@@ -274,7 +294,8 @@ static void onModeButton(bool pressed) {
 // actions run on press, continuous ones (morse) set their flag until
 // release. Modes: 0 = DICE (burst + random generator, inputs unhandled
 // for the whole duration), 1 = MORSE, 2 = LIGHT, 3 = DETECTOR (action
-// button and TX disabled, handled in loop), 4 unused, 5 = TIMER.
+// button and TX disabled, handled in loop), 4 = TIMER, 5 unoccupied
+// (SHOOTER game does not fit in flash yet - no action).
 static void onActionButton(bool pressed) {
   switch (mode) {
     case 0:
@@ -286,11 +307,12 @@ static void onActionButton(bool pressed) {
     case 2:
       if (pressed) doBurstAction(CMD_LIGHT);  // 3x LIGHT code
       break;
-    case 3:                                 // DETECTOR: no action,
-    case 4:                                 // unused mode
+    case 3:                                   // DETECTOR: no action,
       break;
-    case 5:
+    case 4:
       if (pressed) doBurstAction(CMD_TIMER);  // 3x TIMER code
+      break;
+    case 5:                                   // unoccupied slot: no action
       break;
   }
 }
@@ -303,8 +325,13 @@ void setup() {
     pinMode(MODE_LEDS[m], OUTPUT);
     digitalWrite(MODE_LEDS[m], LOW);
   }
-  // Default state: mode 0 (PA7 lit), next press moves to mode 1.
-  digitalWrite(MODE_LEDS[0], HIGH);
+  // Restore the last selected mode from EEPROM (fresh / out-of-range /
+  // corrupt slot -> mode 0). The current mode LED lights immediately,
+  // the next press moves to the following mode and re-saves the value.
+  uint8_t saved = 0;
+  EEPROM.get(MODE_EEPROM_ADDR, saved);
+  if (saved < MODE_LEDS_LEN) mode = saved;
+  digitalWrite(MODE_LEDS[mode], HIGH);
 
   buttonInit(PIN_PB3, onModeButton);
   buttonInit(PIN_PB1, onActionButton);
@@ -312,7 +339,7 @@ void setup() {
 
 void loop() {
   if (morseActive) irTxSend(CMD_MORSE);    // while the action button is held
-  if (mode == 3) doDetectorIndication();   // DETECTOR: TSOP signal indication
+  if (mode == 3 && millis() > DETECTOR_SETTLE_MS) doDetectorIndication();
 
   uint8_t code;
   if (irRxGetCommand(&code)) onCodeReceived(code);

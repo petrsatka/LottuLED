@@ -160,13 +160,17 @@ void irRxEnable() {
   rxEnable();
 }
 
-// Klid na vstupu TSOP: uplynu jiz aspon `us` us od posledni hrany. Mute
-// (vlastni vysilani) je brano jako klid - rxLastEdgeUs se pri nem
-// neaktualizuje, takze po dobe `us` od zapnuti mute vrati true.
+// Klid na vstupu TSOP: uplynu jiz aspon `us` us od posledni hrany A Linea
+// vstupu TSOP je v idle HIGH. Podminka urovne zaridi, ze (1) signal
+// tahnouci vstup do LOW se nikdy nepocte jako klid a (2) cerstve
+// zapnuty prijem nezflikne - rxEnable() si osadi synteticky bod
+// "posledni hrany" (boot / konec vlastniho vysilani), podle ktereho
+// by cisty vzduch prvni GAP_END us vypadal jako prave skonceny signal
+// (DETECTOR po startu z EEPROM tim problikl vsemi LED a zhasl).
 bool irRxQuiet(uint32_t us) {
   uint32_t edge;
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { edge = rxLastEdgeUs; }
-  return (uint32_t)(micros() - edge) >= us;
+  return digitalRead(IR_RX_PIN) == HIGH && (uint32_t)(micros() - edge) >= us;
 }
 
 // Preruseni od TSOP (PA2, obe hrany). micros() v ISR muze pri prekryvci
