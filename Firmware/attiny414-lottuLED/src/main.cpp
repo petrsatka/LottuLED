@@ -17,11 +17,10 @@
 // the transmitter's nominal lengths, so any protocol change on the TX
 // side automatically applies to the RX side too.
 
-// Mode indicator LEDs, in order 0..5.
-static const uint8_t MODE_LEDS[] = {
-  PIN_PA7, PIN_PA6, PIN_PA5, PIN_PA4, PIN_PA1, PIN_PB0
-};
-#define MODE_LEDS_LEN (sizeof(MODE_LEDS) / sizeof(MODE_LEDS[0]))
+// Mode indicator LEDs, in order 0..5 - pad map:
+//   0 = PA7, 1 = PA6, 2 = PA5, 3 = PA4, 4 = PA1, 5 = PB0
+// (see ledWrite/ledRead).
+#define MODE_LEDS_LEN 6
 
 // EEPROM slot of the last selected mode: written on every mode change,
 // restored in setup(). The EESAVE fuse is OFF (platformio.ini), so every
@@ -39,6 +38,8 @@ static const uint8_t MODE_LEDS[] = {
 // Current mode (0..MODE_LEDS_LEN-1), changed by the PB3 button.
 static uint8_t mode = 0;
 
+static unsigned long lastModeChangeMs = 0;  // millis() of the last mode change
+
 // DETECTOR: has the first signal already come in this mode? Until then
 // the detector leaves the LEDs alone (mode indication stays lit).
 static bool detectorSeen = false;
@@ -48,13 +49,24 @@ static bool detectorSeen = false;
 // not affect the receiver) and re-enabled by the release callback.
 static volatile bool morseActive = false;
 
+// Direct LED pad write: MODE_LEDS = PA7/PA6/PA5/PA4/PA1 (PORTA) + PB0.
+// Reimplements the pieces of digitalWrite we actually use, so the
+// generic core function (and its private call graph) becomes unrefer-
+// enced and LTO drops it from the image.
+static void ledWrite(uint8_t idx, bool on) {
+  if (idx == 5) {                            // PB0
+    if (on) PORTB.OUTSET = 1; else PORTB.OUTCLR = 1;
+  } else {                                   // PA7..PA4, PA1
+    uint8_t mask = (idx == 4) ? 0x02 : (uint8_t)(0x80 >> idx);
+    if (on) PORTA.OUTSET = mask; else PORTA.OUTCLR = mask;
+  }
+}
+
 // Morse TX indication: while the button is held (continuous TX), LEDs at
-// indices 1..4 are lit; on release only these are turned off.
+// indices 1..4 are lit; on release only these are turned off. The pad
+// bits of PA1+PA4..PA7 are 0x72 in one register write.
 static void showMorseTxIndication(bool active) {
-  digitalWrite(MODE_LEDS[1], active ? HIGH : LOW);
-  digitalWrite(MODE_LEDS[2], active ? HIGH : LOW);
-  digitalWrite(MODE_LEDS[3], active ? HIGH : LOW);
-  digitalWrite(MODE_LEDS[4], active ? HIGH : LOW);
+  if (active) PORTA.OUTSET = 0x72; else PORTA.OUTCLR = 0x72;
 }
 
 static void doMorseModeAction(bool pressed) {
@@ -92,12 +104,18 @@ static void doBurstAction(uint8_t code) {
   irRxEnable();
 }
 
+// LED pad read (mirror of ledWrite): true = pad lit.
+static bool ledRead(uint8_t idx) {
+  return (idx == 5) ? (PORTB.IN & 1) != 0
+                    : (VPORTA.IN & (idx == 4 ? 0x02 : (0x80 >> idx))) != 0;
+}
+
 // Shows number 1-6 on the mode LEDs (MODE_LEDS): number n lights the
 // first n LEDs (indices 0..n-1) and turns off the rest. n = 0 turns
 // everything off.
 static void showNumber(uint8_t n) {
   for (uint8_t i = 0; i < MODE_LEDS_LEN; i++) {
-    digitalWrite(MODE_LEDS[i], i < n ? HIGH : LOW);
+    ledWrite(i, i < n);
   }
 }
 
@@ -177,9 +195,9 @@ static void doLightRxAction() {
   buttonDisable();                          // buttons off during the action
   irRxDisable();                            // RX off, drop further frames
 
-  bool allLit = true;                       // actual state read from pins
+  bool allLit = true;                       // actual state read from pads
   for (uint8_t i = 0; i < MODE_LEDS_LEN && allLit; i++) {
-    allLit = digitalRead(MODE_LEDS[i]) == HIGH;
+    allLit = ledRead(i);
   }
   showNumber(allLit ? 0 : MODE_LEDS_LEN);   // all lit -> off, otherwise all on
 
@@ -205,7 +223,7 @@ static void doTimerRxAction() {
   showNumber(MODE_LEDS_LEN);                // all 6 LEDs lit
   for (uint8_t i = MODE_LEDS_LEN; i > 0; i--) {
     delay(5000UL);                          // one LED per 5 s
-    digitalWrite(MODE_LEDS[i - 1], LOW);    // turn this one off
+    ledWrite(i - 1, false);                 // turn this one off
   }
 
   for (uint8_t i = 0; i < 25; i++) {        // closing flash: 25 x 200 ms = 5 s
@@ -235,6 +253,80 @@ static void doDetectorIndication() {
   } else if (detectorSeen) {
     detectorSeen = false;                  // first (or next) signal ended
     showNumber(0);
+  }
+}
+
+// SHOOTER game (mode 5, no IR): TARGET LED sits fixed, the AIM LED runs
+// first->last->first. Press = shot at the overlap: hit -> all LEDs
+// blink, fresh target, slightly faster aim; miss -> the aim LED blinks
+// and the aim restarts from the beginning (same target, same speed).
+// RX is off for the whole mode, back on when leaving; nothing TX here.
+#define GAME_STEP_START 180UL              // aim step (ms) at game start
+#define GAME_STEP_MIN    40UL              // fastest aim step
+#define GAME_STEP_DEC    5UL              // step cut per hit (ms)
+
+static uint8_t  gameTarget, gameAim;       // LED indices 0..5
+static int8_t   gameDir;                   // sweep direction (+1 / -1)
+static uint8_t  gameStepMs;                // current step (ms), shrinks per hit
+static uint32_t gameNextMs;                // millis() stamp of the next step
+
+// Fresh round: random target that never sits at the aimer position, all
+// LEDs cleared first so nothing survives from the previous round. Both
+// paths (game entry, hit, miss) end here with the aim LED lit at pos 0.
+static void gameSpawn(uint8_t target) {
+  gameTarget = target;
+  gameAim = 0;
+  gameDir = +1;
+  showNumber(0);
+  ledWrite(gameTarget, true);
+  ledWrite(gameAim, true);
+  gameNextMs = millis() + gameStepMs;
+}
+
+// Entering mode 5 (button or setup restore): fresh game, default speed.
+// RX is disabled for the whole mode.
+static void gameEnter() {
+  irRxDisable();
+  gameStepMs = GAME_STEP_START;
+  delay(1500);  // wait for the first random number to be different from the aim
+  gameSpawn(random(0, MODE_LEDS_LEN));
+}
+
+// Non-blocking sweep (loop() in mode 5): the aim advances one LED per
+// step, bounces at both ends. The previous aim LED goes dark unless it
+// holds the target - the target stays lit and the aim passing over it
+// opens the hit window.
+static void gamePoll() {
+  if ((int32_t)(millis() - gameNextMs) < 0) return;
+  uint8_t prevAim = gameAim;
+  gameAim += gameDir;
+  if (gameAim == MODE_LEDS_LEN - 1) gameDir = -1;
+  else if (gameAim == 0) gameDir = +1;
+  if (prevAim != gameTarget) ledWrite(prevAim, false);
+  ledWrite(gameAim, true);
+  gameNextMs = millis() + gameStepMs;
+}
+
+// Action button in mode 5. Hit: all LEDs blink, the step shrinks. Miss:
+// the aim LED blinks (target keeps burning). Both paths then restart the
+// aim from the beginning and spawn the next round fresh. Blocking blinks
+// are fine - callbacks run in the main loop (see buttons.cpp).
+static void gameOnAction(bool pressed) {
+  uint8_t i;
+  if (!pressed) return;
+  if (gameAim == gameTarget) {             // hit: blink all
+    for (i = 0; i < 7; i++) {
+      delay(150);
+      showNumber(i & 1 ? 0 : MODE_LEDS_LEN);
+    }
+    if (gameStepMs > GAME_STEP_MIN) gameStepMs -= GAME_STEP_DEC;
+    gameSpawn(random(0, MODE_LEDS_LEN));
+  } else {                                 // miss: blink the aim LED
+    for (i = 0; i < 5; i++) {
+      delay(120);
+      ledWrite(gameAim, i & 1);
+    }
+    gameSpawn(gameTarget);                 // same target, aim restarts
   }
 }
 
@@ -270,17 +362,23 @@ static void onCodeReceived(uint8_t code) {
 // switch (contact opening is typically short, so a single press usually
 // has just one). After MODE_LEDS_LEN-1 the mode wraps to 0 - the first
 // LED lights, when the last one was lit. Only the current mode LED is
-// lit, all the others stay dark. Switching need not care about ongoing
+// lit, all the others stay dark - except SHOOTER (mode 5), which spawns
+// a fresh game instead of the static LED and keeps the receiver muted;
+// leaving mode 5 re-enables it. Switching need not care about ongoing
 // continuous TX: while the action button (morse) is held, the buttons
 // module drops all presses of the other buttons.
 static void onModeButton(bool pressed) {
   if (pressed) return;
-
-  uint8_t prev           = mode;
+  lastModeChangeMs = millis();             // for the next action to know the time since the last mode change
   mode                   = (mode + 1) % MODE_LEDS_LEN;
   detectorSeen           = false;            // DETECTOR: waiting for first signal
-  showNumber(0);
-  digitalWrite(MODE_LEDS[mode], HIGH);
+  showNumber(0);             // SHOOTER: fresh game, RX off
+  ledWrite(mode, true);
+  if (mode == 5) {
+    gameEnter();
+  } else {  
+    irRxEnable();
+  }
 
   // Persist the last selected mode. EEPROM.put rewrites only bytes that
   // differ (update semantics), and a blocking ~ms write is fine here -
@@ -294,8 +392,8 @@ static void onModeButton(bool pressed) {
 // actions run on press, continuous ones (morse) set their flag until
 // release. Modes: 0 = DICE (burst + random generator, inputs unhandled
 // for the whole duration), 1 = MORSE, 2 = LIGHT, 3 = DETECTOR (action
-// button and TX disabled, handled in loop), 4 = TIMER, 5 unoccupied
-// (SHOOTER game does not fit in flash yet - no action).
+// button and TX disabled, handled in loop), 4 = TIMER, 5 = SHOOTER game
+// (RX off for the whole mode, no TX).
 static void onActionButton(bool pressed) {
   switch (mode) {
     case 0:
@@ -312,7 +410,8 @@ static void onActionButton(bool pressed) {
     case 4:
       if (pressed) doBurstAction(CMD_TIMER);  // 3x TIMER code
       break;
-    case 5:                                   // unoccupied slot: no action
+    case 5:
+      gameOnAction(pressed);                  // SHOOTER: hit/miss evaluation
       break;
   }
 }
@@ -321,17 +420,17 @@ void setup() {
   irTxInit();
   irRxInit();
 
-  for (uint8_t m = 0; m < MODE_LEDS_LEN; m++) {
-    pinMode(MODE_LEDS[m], OUTPUT);
-    digitalWrite(MODE_LEDS[m], LOW);
-  }
+  PORTA.DIRSET = 0xF2;                       // LED pads to output: PA7/6/5/4/1
+  PORTB.DIRSET = 1;                          // PB0
+  PORTA.OUTCLR = 0xF2;                       // all dark
+  PORTB.OUTCLR = 1;
   // Restore the last selected mode from EEPROM (fresh / out-of-range /
-  // corrupt slot -> mode 0). The current mode LED lights immediately,
-  // the next press moves to the following mode and re-saves the value.
+  // corrupt slot -> mode 0). Mode 5 boots straight into a fresh SHOOTER
+  // game, other modes light their mode LED as usual.
   uint8_t saved = 0;
   EEPROM.get(MODE_EEPROM_ADDR, saved);
   if (saved < MODE_LEDS_LEN) mode = saved;
-  digitalWrite(MODE_LEDS[mode], HIGH);
+  if (mode == 5) gameEnter(); else ledWrite(mode, true);
 
   buttonInit(PIN_PB3, onModeButton);
   buttonInit(PIN_PB1, onActionButton);
@@ -339,7 +438,12 @@ void setup() {
 
 void loop() {
   if (morseActive) irTxSend(CMD_MORSE);    // while the action button is held
-  if (mode == 3 && millis() > DETECTOR_SETTLE_MS) doDetectorIndication();
+  // DETECTOR settle: receiver (re)enable stamps a synthetic last-edge time
+  // (rxEnable) and the TSOP may still jitter - ignore line activity for
+  // DETECTOR_SETTLE_MS after the last mode change. Unsigned subtraction is
+  // rollover-safe at the millis() wrap.
+  if (mode == 3 && millis() - lastModeChangeMs > DETECTOR_SETTLE_MS) doDetectorIndication();
+  if (mode == 5) gamePoll();               // SHOOTER: running aim LED
 
   uint8_t code;
   if (irRxGetCommand(&code)) onCodeReceived(code);

@@ -135,8 +135,10 @@ void buttonInit(uint8_t arduinoPin, buttonCallback_t callback) {
   b->pending  = false;
   b->level    = false;
 
-  // Pullup + preruseni na obe hrany; uroven po hrane cteme z VPORTB.IN.
-  pinMode(arduinoPin, INPUT_PULLUP);        // interni pullup
+  // Vstup + pullup + preruseni na obe hrany. pinMode(INPUT_PULLUP)
+  // nereimplementujeme obalkou: DIRCLR + PULLUPEN (soucast BTN_PINCTRL)
+  // udelaji totez nad znamymi registry; uroven cteme z VPORTB.IN.
+  PORTB.DIRCLR = b->pinMask;                // vstup (reset stav, explicitne)
   uint8_t bitpos = digitalPinToBitPosition(arduinoPin);
   PORT_t* port    = digitalPinToPortStruct(arduinoPin);
   if (port == NULL || bitpos == NOT_A_PIN) {  // neplatny pin - ignorovat

@@ -160,17 +160,18 @@ void irRxEnable() {
   rxEnable();
 }
 
-// Klid na vstupu TSOP: uplynu jiz aspon `us` us od posledni hrany A Linea
-// vstupu TSOP je v idle HIGH. Podminka urovne zaridi, ze (1) signal
-// tahnouci vstup do LOW se nikdy nepocte jako klid a (2) cerstve
-// zapnuty prijem nezflikne - rxEnable() si osadi synteticky bod
-// "posledni hrany" (boot / konec vlastniho vysilani), podle ktereho
-// by cisty vzduch prvni GAP_END us vypadal jako prave skonceny signal
+// Klid na vstupu TSOP: uplynu jiz aspon `us` us od posledni hrany A line
+// vstupu TSOP je v idle HIGH (cteno primo z VPORTA, analogie ledWrite -
+// obalka digitalRead tak vypadava z image). Podminka urovne zaridi, ze
+// (1) signal tahnouci vstup do LOW se nikdy nepocte jako klid a (2)
+// cerstve zapnuty prijem nezflikne - rxEnable() si osadi synteticky bod
+// "posledni hrany" (boot / konec vlastniho vysilani), podle ktereho by
+// cisty vzduch prvni GAP_END us vypadal jako prave skonceny signal
 // (DETECTOR po startu z EEPROM tim problikl vsemi LED a zhasl).
 bool irRxQuiet(uint32_t us) {
   uint32_t edge;
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { edge = rxLastEdgeUs; }
-  return digitalRead(IR_RX_PIN) == HIGH && (uint32_t)(micros() - edge) >= us;
+  return (VPORTA.IN & IR_RX_bm) != 0 && (uint32_t)(micros() - edge) >= us;
 }
 
 // Preruseni od TSOP (PA2, obe hrany). micros() v ISR muze pri prekryvci
@@ -199,7 +200,8 @@ ISR(PORTA_PORT_vect) {
 }
 
 void irRxInit() {
-  pinMode(IR_RX_PIN, INPUT);                 // TSOP ma vestaveny pullup
+  PORTA.DIRCLR = IR_RX_bm;                  // input (nahrada pinMode, analogie
+                                            // ir_tx PORTA registrum)
   // Preruseni na obe hrany; PIN2CTRL adresovano pres konstantu pinu.
   *(getPINnCTRLregister(digitalPinToPortStruct(IR_RX_PIN),
                         digitalPinToBitPosition(IR_RX_PIN))) =
