@@ -7,7 +7,7 @@
 #include <Arduino.h>
 
 #ifndef BTN_DEBOUNCE_MS
-#define BTN_DEBOUNCE_MS 50  // kratke stisky a zakmity kratsi se sliji dohromady
+#define BTN_DEBOUNCE_MS 65  // kratke stisky a zakmity kratsi se sliji dohromady
 #endif
 
 // Jedno tlacitko: callback se vola z hlavni smycky (pres buttonPoll()) po

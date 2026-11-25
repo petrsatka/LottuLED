@@ -261,7 +261,7 @@ static void doDetectorIndication() {
 // blink, fresh target, slightly faster aim; miss -> the aim LED blinks
 // and the aim restarts from the beginning (same target, same speed).
 // RX is off for the whole mode, back on when leaving; nothing TX here.
-#define GAME_STEP_START 180UL              // aim step (ms) at game start
+#define GAME_STEP_START 200UL              // aim step (ms) at game start
 #define GAME_STEP_MIN    40UL              // fastest aim step
 #define GAME_STEP_DEC    5UL              // step cut per hit (ms)
 
@@ -321,14 +321,14 @@ static void gameOnAction(bool pressed) {
     return;
   }
   if (gameAim == gameTarget) {             // hit: blink all
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < 6; i++) {
       delay(150);
       showNumber(i & 1 ? 0 : MODE_LEDS_LEN);
     }
     if (gameStepMs > GAME_STEP_MIN) gameStepMs -= GAME_STEP_DEC;
     gameSpawn(random(0, MODE_LEDS_LEN));
   } else {                                 // miss: blink the aim LED
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < 4; i++) {
       delay(120);
       ledWrite(gameAim, i & 1);
     }
