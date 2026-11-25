@@ -328,9 +328,9 @@ static void gameOnAction(bool pressed) {
     if (gameStepMs > GAME_STEP_MIN) gameStepMs -= GAME_STEP_DEC;
     gameSpawn(random(0, MODE_LEDS_LEN));
   } else {                                 // miss: blink the aim LED
-    for (i = 0; i < 4; i++) {
-      delay(120);
-      ledWrite(gameAim, i & 1);
+    for (i = 0; i < 5; i++) {              // odd count: the last (even, i=4) write
+      delay(120);                          // leaves the pad OFF - no sub-frame flash
+      ledWrite(gameAim, i & 1);            // before the spawn's showNumber(0)
     }
     gameSpawn(gameTarget);                 // same target, aim restarts
   }
