@@ -4,6 +4,7 @@
 #include "ir_tx.h"
 #include "ir_rx.h"
 #include "buttons.h"
+#include "rng.h"
 
 // ATtiny414 - IR transmitter/receiver of pulse sequences.
 //
@@ -119,18 +120,18 @@ static void showNumber(uint8_t n) {
   }
 }
 
-// Random timer: for a random 3-9 s period, generates a random number
-// 1-6 at fixed intervals and immediately shows each number on the mode
-// LEDs (number n = first n LEDs lit). Blocking run - the whole timer
+// Random timer: for a random period of ~3-9 s (3000..8865 ms), generates
+// a random number 1-6 at fixed intervals and immediately shows each
+// number on the mode LEDs (number n = first n LEDs lit). Blocking run - the whole timer
 // finishes before it returns; RX/button muting (see doDiceAction) is
 // the caller's job, not this function's.
 static void runRandomTimer() {
-  randomSeed(micros());                      // entropy from start time
-  unsigned long endMs = millis() + random(3000, 9001);  // 3000..9000 ms
+  rnd_seed((uint16_t)micros());            // entropy from action start time
+  unsigned long endMs = millis() + big();  // 3000..8865 ms (255 * 23 + 3000)
 
-  uint8_t shown = 0;                         // number currently shown
+  uint8_t shown = 0;                       // number currently shown
   while (millis() < endMs) {
-    uint8_t n = random(1, 7);                // random number 1-6
+    uint8_t n = dice();                    // random number 1-6
     if (n != shown) {
       showNumber(n);
       shown = n;
@@ -290,7 +291,8 @@ static void gameSpawn(uint8_t target) {
 static void gameEnter() {
   gameStarted = true;
   gameStepMs = GAME_STEP_START;
-  gameSpawn(random(0, MODE_LEDS_LEN));
+  rnd_seed((uint16_t)micros());   
+  gameSpawn(six());
 }
 
 // Non-blocking sweep (loop() in mode 5): the aim advances one LED per
@@ -326,7 +328,7 @@ static void gameOnAction(bool pressed) {
       showNumber(i & 1 ? 0 : MODE_LEDS_LEN);
     }
     if (gameStepMs > GAME_STEP_MIN) gameStepMs -= GAME_STEP_DEC;
-    gameSpawn(random(0, MODE_LEDS_LEN));
+    gameSpawn(six());
   } else {                                 // miss: blink the aim LED
     for (i = 0; i < 5; i++) {              // odd count: the last (even, i=4) write
       delay(120);                          // leaves the pad OFF - no sub-frame flash
@@ -432,6 +434,7 @@ void setup() {
   PORTB.DIRSET = 1;                          // PB0
   PORTA.OUTCLR = 0xF2;                       // all dark
   PORTB.OUTCLR = 1;
+  rnd_seed((uint16_t)micros());              // RNG state nonzero, never a fixed sequence
   // Restore the last selected mode from EEPROM (fresh / out-of-range /
   // corrupt slot -> mode 0). Mode 5 boots with its mode LED - the game
   // itself starts on the first action press; other modes light their
