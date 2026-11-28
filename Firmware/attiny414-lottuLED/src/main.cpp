@@ -262,15 +262,55 @@ static void doDetectorIndication() {
 // blink, fresh target, slightly faster aim; miss -> the aim LED blinks
 // and the aim restarts from the beginning (same target, same speed).
 // RX is off for the whole mode, back on when leaving; nothing TX here.
-#define GAME_STEP_START 200UL              // aim step (ms) at game start
+#define GAME_STEP_START 250UL              // aim step (ms) at game start
 #define GAME_STEP_MIN    40UL              // fastest aim step
-#define GAME_STEP_DEC    5UL              // step cut per hit (ms)
+#define GAME_STEP_DEC     5UL              // step cut per hit (ms)
 
-static uint8_t  gameTarget, gameAim;       // LED indices 0..5
+static volatile uint8_t gameTarget, gameAim; // LED indices 0..5; volatile:
+                                             // read by the PWM ISR (below)
 static int8_t   gameDir;                   // sweep direction (+1 / -1)
 static uint8_t  gameStepMs;                // current step (ms), shrinks per hit
 static uint32_t gameNextMs;                // millis() stamp of the next step
 static bool     gameStarted = false;       // first action press spawns the game
+
+// PWM on the internal timer: TCB0 fires every 200 us (periodic interrupt
+// mode, CLK_PER 10 MHz, CCMP 1999 - started once in setup, gamePwmStart).
+// A 20-phase counter slices each 4 ms period (5 000 Hz tick * 20 = 250 Hz
+// flicker, same as the validated 1 ms scheme): the aim LED (crosshair)
+// stays lit in every phase (full brightness), the target LED in phases
+// 0-4 (1000 us of 4 ms = 25 % duty) - except while the aim sits on it:
+// the overlap keeps the target fully lit for the whole step, so the
+// passing crosshair is clearly visible.
+#define GAME_PWM_PHASES 20   // phases per 4 ms period (200 us each)
+#define GAME_PWM_LIT    5    // lit phases -> 5 * 200 us = 25 % duty
+static volatile bool    gamePwmActive = false;  // ISR owns pads only while true
+static volatile uint8_t gamePwmPhase  = GAME_PWM_PHASES -1;     // wraps to 0 (= lit) next tick
+
+// PWM tick ISR (TCB0 @ 200 us): while the game runs, the ISR owns just the
+// target + aim pads - the main loop does not write them while gamePwmActive
+// is true. A short ISR/loop overlap (ISR re-lighting a pad the loop is
+// darkening) lasts microseconds and is invisible; the blocking blinks and
+// every spawn hand the pads back to the loop by clearing gamePwmActive
+// first (see gameOnAction/gameSpawn).
+ISR(TCB0_INT_vect) {
+  TCB0.INTFLAGS = TCB_CAPT_bm;               // ack FIRST: an un-acked level IRQ
+  if (!gamePwmActive) return;                // stays pending and re-fires at once
+  if (++gamePwmPhase >= GAME_PWM_PHASES)     // 0..19 over the 4 ms period;
+    gamePwmPhase = 0;                        // phases 0-4 = the lit 25 % slice
+  ledWrite(gameTarget, gamePwmPhase < GAME_PWM_LIT || gameAim == gameTarget);
+}
+
+// TCB0 setup: periodic interrupt mode, count 0..1999 at CLK_PER (10 MHz)
+// = the 200 us tick (20 of them = the 4 ms PWM period); enabled once in
+// setup - the gate is gamePwmActive, so the timer drives nothing until the
+// game actually runs. Register dance mirrors the core's own TCB millis
+// init (CCMP -> INTCTRL -> CTRLB -> CTRLA).
+static void gamePwmStart() {
+  TCB0.CCMP    = 1999;
+  TCB0.CTRLB   = 0;             // CNTMODE 0 = periodic interrupt (reset at CCMP)
+  TCB0.INTCTRL = TCB_CAPT_bm;   // capture interrupt, low level
+  TCB0.CTRLA   = TCB_ENABLE_bm; // CLK_PER/1 = 10 MHz; enable last (core pattern)
+}
 
 // Fresh round: random target that never sits at the aimer position, all
 // LEDs cleared first so nothing survives from the previous round. Both
@@ -283,6 +323,8 @@ static void gameSpawn(uint8_t target) {
   ledWrite(gameTarget, true);
   ledWrite(gameAim, true);
   gameNextMs = millis() + gameStepMs;
+  gamePwmPhase = GAME_PWM_PHASES - 1; // next tick wraps to phase 0 (lit)
+  gamePwmActive = true;          // ISR takes the target + aim pads over
 }
 
 // Entering mode 5 arms the game: the mode LED lights (handled by the
@@ -321,8 +363,10 @@ static void gameOnAction(bool pressed) {
   if (!gameStarted) {                      // first press: start the game
     gameEnter();
     return;
-  }
+  }              // blink loops own the pads now
+  
   if (gameAim == gameTarget) {             // hit: blink all
+    gamePwmActive = false;     
     for (i = 0; i < 6; i++) {
       delay(150);
       showNumber(i & 1 ? 0 : MODE_LEDS_LEN);
@@ -381,6 +425,7 @@ static void onModeButton(bool pressed) {
   lastModeChangeMs = millis();             // for the next action to know the time since the last mode change
   mode                   = (mode + 1) % MODE_LEDS_LEN;
   detectorSeen           = false;            // DETECTOR: waiting for first signal
+  gamePwmActive          = false;            // leaving SHOOTER: pads to the loop
   showNumber(0);
   ledWrite(mode, true);
   if (mode == 5) {
@@ -434,6 +479,7 @@ void setup() {
   PORTB.DIRSET = 1;                          // PB0
   PORTA.OUTCLR = 0xF2;                       // all dark
   PORTB.OUTCLR = 1;
+  gamePwmStart();                            // TCB0 1 ms tick (ISR gated by gamePwmActive)
   rnd_seed((uint16_t)micros());              // RNG state nonzero, never a fixed sequence
   // Restore the last selected mode from EEPROM (fresh / out-of-range /
   // corrupt slot -> mode 0). Mode 5 boots with its mode LED - the game
