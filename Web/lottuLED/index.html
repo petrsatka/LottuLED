@@ -458,7 +458,7 @@ footer { margin-top: 1rem; text-align: center; font: .85rem var(--mono); color: 
     <section id="fungovani">
     <h2>Jak to celé funguje?</h2>
     <p>Důležité jsou všechny části stavebnice, ale tou úplně nejdůležitější je ten
-       šváb s mnoha nožičkami uprostřed. To je mikrokontrolér, který obsahuje program
+       šváb s mnoha nožičkami uprostřed. To je mikrokontrolér (MCU), který obsahuje program
        LottuLED, reaguje na stisky tlačítek, zpracovává signál z infračerveného
        přijímače, vysílá signál pomocí infračervené LED a rozsvěcí jednotlivé LED.</p>
     <p>Vepředu je infračervená LED (ta průhledná), která slouží jako vysílač,
@@ -470,7 +470,7 @@ footer { margin-top: 1rem; text-align: center; font: .85rem var(--mono); color: 
        modulovaný na 38 kHz. Co to znamená? Signál, který má projít přijímačem, musí
        blikat přibližně 38 000krát za sekundu. Pokud chce jedna konzole druhé něco
        sdělit, musí svou infračervenou LED rozblikat na této frekvenci, aby ji
-       přijímač viděl. Tím, že na chvíli přestane blikat a pak zase začne, může podle
+       přijímač viděl. Tím, že na chvíli přestane blikat a pak zase začne, může podlep
        domluvených znamení předávat informace druhé konzoli. Je to něco jako kouřové
        signály. Například tři dlouhé sekvence blikání s dlouhými pauzami mohou znamenat
        „tady jsem, teď se dívej, co ti řeknu", a další různě dlouhé sekvence pak nesou
@@ -489,7 +489,7 @@ footer { margin-top: 1rem; text-align: center; font: .85rem var(--mono); color: 
       <tr><td class="ref">C3</td><td class="desc">Stejně jako C1 stabilizuje napájení mikrokontroléru. Má na starost pokrývat větší výkyvy v napájení.</td></tr>
       <tr><td class="ref">D1–D6</td><td class="desc">LED sloužící k zobrazení informací.</td></tr>
       <tr><td class="ref">D7</td><td class="desc">Infračervená LED, která se používá k vysílání.</td></tr>
-      <tr><td class="ref">J1</td><td class="desc">Neosazuje se — standardní kit lištu nedodává. Jsou zde vyvedeny napájecí a programovací piny a také sériový výstup. MCU je dodávané předprogramované; chceš-li nahrát vlastní program, osadíš si lištu sám.</td></tr>
+      <tr><td class="ref">J1</td><td class="desc">Neosazuje se — standardní kit lištu nedodává. Jsou zde vyvedeny napájecí a programovací piny a také sériový výstup. MCU je dodávaný předprogramovaný; chceš-li nahrát vlastní program, osadíš si lištu sám.</td></tr>
       <tr><td class="ref">Q1</td><td class="desc">Tranzistor, pomocí kterého mikrokontrolér rozsvěcuje vysílací LED. IR LED musí vysílat větším výkonem, než je mikrokontrolér schopný dodat na jednom pinu, proto se používá tranzistor ke spínání. Potřebný proud pak neteče přes pin, ale přes tranzistor.</td></tr>
       <tr><td class="ref">R1–R6</td><td class="desc">Ochranné rezistory k LED, které omezují proud protékající LED. Bez nich by se LED zničily a pravděpodobně by došlo i k poškození mikrokontroléru.</td></tr>
       <tr><td class="ref">R7</td><td class="desc">Omezuje proud protékající infračervenou LED.</td></tr>
@@ -512,9 +512,9 @@ footer { margin-top: 1rem; text-align: center; font: .85rem var(--mono); color: 
        logická 0. Pokud je tlačítko uvolněné, zůstává pin ve vzduchu, nepřipojený
        k ničemu. To je pro mikrokontrolér stav, který neumí s jistotou rozpoznat.
        Proto se pin připojuje na napájecí napětí přes takzvaný pullup rezistor.
-       Bývá to hodně velký rezistor, aby jím netekl velký proud. Ten drží pin
+       Bývá to hodně velký rezistor, aby jím tekl pouze malý proud. Ten drží pin
        v logické 1. Když zmáčkneš tlačítko, připojíš pin přímo na zem, a protože
-       to nejde přes žádný rezistor, vyhraje 0. Pustíš tlačítko, odpojíš pin od země
+       to k zemi jde přímo a ne přes žádný rezistor, vyhraje 0. Pustíš tlačítko, odpojíš pin od země
        a rezistor si pin opět přitáhne nahoru. Aby se ušetřilo, bývají pullup
        rezistory součástí mikrokontroléru a nemusí se na desku pájet zvlášť.</p>
     </section>
@@ -525,6 +525,7 @@ footer { margin-top: 1rem; text-align: center; font: .85rem var(--mono); color: 
     <ul>
       <li><strong>Páječku</strong> — to je to, čím se pájí.</li>
       <li><strong>Pájku</strong> — cín.</li>
+      <li><strong>Pinzetu</strong> — nebo tepluodolné prsty.</li>
       <li><strong>Tavidlo</strong> — nejlépe ve formě pasty. Používáš-li tekuté tavidlo,
           vyhni se jeho použití v okolí tlačítek a vypínače. Ta potvora tam dokáže
           zatéct i z druhé strany desky a tlačítka pak přestanou tlačítkovat.
@@ -548,16 +549,16 @@ footer { margin-top: 1rem; text-align: center; font: .85rem var(--mono); color: 
     </ul>
     <h3>Mikrokontrolér</h3>
     <p>Je to jednodušší, než se zdá. Jen si dej pozor, ať ho správně otočíš:
-       puntík na puntík. Pro osazení tohoto typu pouzdra existuje více postupů.
+       puntík na puntík. Pokud ho připájíš obráceně, bez horkovzduchu ho už nikdy nesundáš. Pro osazení tohoto typu pouzdra existuje více postupů. Každý si může ten svůj najít na <a href="https://www.youtube.com/results?search_query=soic+soldering" target="_blank" rel="noopener">Youtube</a>.
        Můj oblíbený je tento:</p>
     <ol>
       <li>Nanes tavidlo, nejlépe ve formě pasty, na pájecí plošky.</li>
       <li>Plošky lehce pocínuj.</li>
       <li>Znovu nanes tavidlo.</li>
       <li>Polož mikrokontrolér přesně na pájecí plošky. Plošky jsou schválně trochu prodloužené.</li>
-      <li>Pinzetou drž mikrokontrolér na místě a prohřej jednu nožku.</li>
+      <li>Špičkou pinzety přitlač na mikrokontrolér, ať zůstane na místě a prohřej jednu nožku.</li>
       <li>Pak postupně, pohybem směrem od součástky, připájej všechny vývody troškou cínu.</li>
-      <li>Zkontroluj, zda nejsou některé vývody zkratované. Pokud jsou, obvykle není nutné používat odsávačku. Stačí čistým hrotem stáhnout cín šikmo do součástky k jednomu z vývodů.</li>
+      <li>Zkontroluj, zda nejsou některé vývody zkratované. Pokud jsou, obvykle není nutné používat odsávačku. Stačí čistým hrotem stáhnout cín šikmo od součástky k jednomu z vývodů.</li>
       <li>Zbytky tavidla očisti isopropanolem.</li>
     </ol>
     <h3>Trojnohé součástky (tranzistor a přijímač)</h3>
@@ -588,7 +589,7 @@ footer { margin-top: 1rem; text-align: center; font: .85rem var(--mono); color: 
     <h3>Tlačítka</h3>
     <p>Můžeš je pájet až na konec. Mají zacvakávací nožičky a je kolem nich dost
        místa. Pokud si netroufáš nechat je na konec, zařaď je za rezistory.
-       Jsou obdélníkové, otoč je správně a pak hezky zapadnou.</p>
+       Jsou obdélníková, otoč je správně a pak hezky zapadnou.</p>
     <h3>Doporučené pořadí pro osazení</h3>
     <ol>
       <li>Mikrokontrolér</li>
@@ -625,7 +626,7 @@ footer { margin-top: 1rem; text-align: center; font: .85rem var(--mono); color: 
           by měla svítit.</li>
       <li>Přijímač můžete zkontrolovat nejlépe v režimu Detektor, kdy na něj vyšleš
           signál z druhého LottuLED v režimu Telegraf. Můžete použít i dálkové
-          ovládání k televizi, rádio nebo klimatizaci. Dnes většina pracuje
+          ovládání k televize, rádia nebo klimatizace. Dnes většina pracuje
           na 38 kHz.</li>
     </ul>
     <h3>Pokud něco nefunguje, jak má</h3>
