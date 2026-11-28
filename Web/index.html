@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LottuLED — LED telegrafní modul s IR hrou</title>
+  <meta name="description" content="LottuLED: kapesní LED telegrafní modul s infrakomunikací. DICE, MORSE, LIGHT, DETECTOR, TIMER a SHOOTER.">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #0f1115; color: #e8e6e3;
+      line-height: 1.6; min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    header {
+      padding: 3rem 1.5rem 2rem; text-align: center;
+      background: radial-gradient(ellipse at 50% -20%, #1d2330 0%, #0f1115 70%);
+    }
+    h1 { font-size: clamp(2rem, 6vw, 3.2rem); letter-spacing: 0.04em; }
+    h1 .led {
+      display: inline-block; width: 0.5em; height: 0.5em; border-radius: 50%;
+      background: #ffb340; box-shadow: 0 0 0.35em 0.1em rgba(255, 179, 64, 0.55);
+      margin: 0 0.12em; vertical-align: 0.06em;
+    }
+    header p { color: #9aa3ad; max-width: 42ch; margin: 0.8rem auto 0; }
+    main { flex: 1; width: 100%; max-width: 62rem; margin: 0 auto; padding: 1.5rem; }
+    .modes {
+      display: grid; gap: 0.8rem;
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    }
+    .mode {
+      background: #171b23; border: 1px solid #232936; border-radius: 0.7rem;
+      padding: 1rem 1.1rem;
+    }
+    .mode h2 { font-size: 1.05rem; color: #ffc46b; }
+    .mode p { color: #aab2bd; font-size: 0.92rem; margin-top: 0.3rem; }
+    section.tech {
+      margin-top: 2.2rem; background: #171b23; border: 1px solid #232936;
+      border-radius: 0.7rem; padding: 1.2rem 1.3rem;
+    }
+    section.tech h2 { font-size: 1.05rem; color: #ffc46b; margin-bottom: 0.5rem; }
+    section.tech ul { list-style: none; }
+    section.tech li { padding: 0.18rem 0 0.18rem 1.4rem; position: relative; color: #aab2bd; font-size: 0.94rem; }
+    section.tech li::before { content: "▸"; position: absolute; left: 0.3rem; color: #59626e; }
+    footer {
+      text-align: center; color: #59626e; font-size: 0.85rem;
+      padding: 1.5rem; border-top: 1px solid #1c212b;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LottuLED<span class="led"></span></h1>
+    <p>Kapesní LED telegrafní modul: po drátě ne, vzduchem — infrakomunikace
+       mezi dvěma kusy, Morseovka a na konci i přestřelka.</p>
+  </header>
+
+  <main>
+    <div class="modes">
+      <div class="mode"><h2>DICE 🎲</h2><p>Náhodné číslo 1–6 na šesti LED; stiskem si ho protější kus nechá zobrazit také.</p></div>
+      <div class="mode"><h2>MORSE</h2><p>Držíš-li tlačítko, modul odvysílá tvoji zprávu; druhý kus ji přijme a celou dobu rozsvítí své LED.</p></div>
+      <div class="mode"><h2>LIGHT</h2><p>Po příjmu LIGHT kódu se všechny LED protějšího kusu přepnou: svítící zhasnou, zhasnuté rozsvítí.</p></div>
+      <div class="mode"><h2>DETECTOR</h2><p>Citlivá hlídka IR provozu: uvidí-li signál, rozsvítí — ticho zhasne.</p></div>
+      <div class="mode"><h2>TIMER ⏱️</h2><p>Odpočet na LED: všech šest svítí, každých 5 s jeden zhasne, na konci všem bliká.</p></div>
+      <div class="mode"><h2>SHOOTER 🎯</h2><p>Cíl svítí tlumeným jasem, zaměřovač obíhá — stiskni právě tehdy, když přechází přes cíl. Každý zásah zaměřovač zrychlí.</p></div>
+    </div>
+
+    <section class="tech">
+      <h2>Pod kapotou</h2>
+      <ul>
+        <li>ATtiny414, firmware přes Serial UPDI — celý produkt na jedné 14pinové destičce</li>
+        <li>IR vysílač 38,2 kHz + příjem TSOP38428 (společný pulzový protokol pro TX i RX)</li>
+        <li>6 režimových LED, 2 tlačítka (mód, akce), persistence zvoleného módu v EEPROM</li>
+        <li>Herní PWM cíle řízená interním časovačem TCB0</li>
+        <li>Firmware ~3,9 kB: 96 % z 4 kB flash, RAM 89/256 B</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>LottuLED — hobby projekt. Hardware, KiCad i firmware: <a href="https://github.com/petrsatka/LottuLED" style="color:inherit">github.com/petrsatka/LottuLED</a></footer>
+</body>
+</html>
