@@ -6,74 +6,419 @@
   <title>LottuLED — stavebnice dvou IR konzolí</title>
   <meta name="description" content="LottuLED: stavebnice dvou konzolí, které spolu komunikují po infrakomunikaci — kostka, telegraf, světlo, detektor, časovač a hra pro jednoho hráče.">
   <style>
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: #0f1115; color: #e8e6e3;
-      line-height: 1.65; min-height: 100vh;
-      display: flex; flex-direction: column;
-    }
-    header {
-      padding: 3rem 1.5rem 2rem; text-align: center;
-      background: radial-gradient(ellipse at 50% -20%, #1d2330 0%, #0f1115 70%);
-    }
-    h1 { font-size: clamp(2rem, 6vw, 3.2rem); letter-spacing: 0.04em; }
-    h1 .led {
-      display: inline-block; width: 0.5em; height: 0.5em; border-radius: 50%;
-      background: #ffb340; box-shadow: 0 0 0.35em 0.1em rgba(255, 179, 64, 0.55);
-      margin: 0 0.12em; vertical-align: 0.06em;
-    }
-    header p { color: #9aa3ad; max-width: 48ch; margin: 0.8rem auto 0; }
-    nav.back { text-align: center; margin-bottom: 1.4rem; }
-    nav.back a { color: #59626e; font-size: 0.9rem; text-decoration: none; }
-    main { flex: 1; width: 100%; max-width: 52rem; margin: 0 auto; padding: 1.5rem; }
-    h2 {
-      font-size: 1.35rem; color: #ffc46b; margin: 2.4rem 0 0.7rem;
-      padding-top: 0.4rem; border-top: 1px solid #1c212b;
-    }
-    h2:first-of-type { margin-top: 0.6rem; }
-    h3 { font-size: 1.08rem; color: #ffc46b; margin: 1.5rem 0 0.4rem; }
-    p { color: #c7cdd6; margin: 0.6rem 0; }
-    ul, ol { margin: 0.5rem 0 0.5rem 1.4rem; color: #c7cdd6; }
-    li { margin: 0.28rem 0; }
-    .toc {
-      background: #171b23; border: 1px solid #232936; border-radius: 0.7rem;
-      padding: 1rem 1.2rem; margin: 0.4rem 0 1rem;
-    }
-    .toc ul { list-style: none; margin-left: 0; }
-    .toc a { color: #ffc46b; text-decoration: none; }
-    .modes {
-      display: grid; gap: 0.8rem;
-      grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
-      margin-top: 0.8rem;
-    }
-    .mode {
-      background: #171b23; border: 1px solid #232936; border-radius: 0.7rem;
-      padding: 1rem 1.1rem;
-    }
-    .mode h3 { margin: 0 0 0.3rem; font-size: 1.05rem; }
-    table {
-      width: 100%; border-collapse: collapse; margin-top: 0.6rem;
-      font-size: 0.94rem;
-    }
-    th, td {
-      text-align: left; vertical-align: top;
-      padding: 0.5rem 0.6rem; border-bottom: 1px solid #232936;
-    }
-    th { color: #ffc46b; font-weight: 600; }
-    td.ref { color: #e8e6e3; white-space: nowrap; font-family: ui-monospace, monospace; }
-    td.desc { color: #aab2bd; }
-    .note {
-      background: #171b23; border: 1px solid #232936; border-left: 3px solid #ffb340;
-      border-radius: 0.5rem; padding: 0.9rem 1.1rem; margin: 1rem 0;
-      color: #aab2bd; font-size: 0.94rem;
-    }
-    footer {
-      text-align: center; color: #59626e; font-size: 0.85rem;
-      padding: 1.5rem; border-top: 1px solid #1c212b; margin-top: 2.4rem;
-    }
-  </style>
+/* LottuLED — konzole, které spolu mluví infračerveným světlem.
+   Každá <section> je jedna konzole (LED + IR okénko příjmače),
+   mezi sousedními konzolemi letí IR pulzy. */
+
+:root {
+  color-scheme: dark;
+  --night: #0b0b0c;
+  --night-2: #3a0a10;
+  --ink: #0e0e10;
+  --red: #ff3340;          /* LED */
+  --accent: #ffc800;   /* kaptonová žlutá – druhý akcent */
+  --bone: #efeae0;     /* světlá konzole */
+  --red-body: #d71e29; /* červená konzole */
+  --white: #fffdf7;
+  --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --gap: 3rem;             /* mezera mezi konzolemi = délka IR paprsku */
+  --cycle: 4s;             /* jedna „konverzace“ */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0 auto;
+  max-width: 58rem;
+  padding: 1.25rem clamp(1rem, 4vw, 2rem) 5rem;
+  font: 1.05rem/1.65 var(--sans);
+  color: var(--white);
+  background-color: var(--night);
+  background-image:
+    radial-gradient(ellipse at 50% -10%, var(--night-2), transparent 60%),
+    radial-gradient(circle, rgba(255, 255, 255, .18) 1px, transparent 1.5px);
+  background-size: auto, 38px 38px;
+  background-attachment: fixed;
+  counter-reset: konzole;
+}
+
+/* ---------- Odkazy ---------- */
+a {
+  color: var(--bone);
+  text-decoration: underline wavy var(--red);
+  text-underline-offset: 4px;
+  transition: color .12s, background .12s;
+}
+a:hover, a:focus-visible { color: var(--ink); background: var(--bone); text-decoration-color: var(--ink); }
+a:focus-visible { outline: 3px solid var(--bone); outline-offset: 3px; }
+
+/* odkaz zpět */
+.back { margin-bottom: .5rem; }
+.back a {
+  display: inline-block;
+  padding: .25rem .8rem;
+  font: 700 .85rem var(--mono);
+  text-decoration: none;
+  color: var(--white);
+  border: 2px solid rgba(255, 255, 255, .35);
+  border-radius: 999px;
+}
+.back a:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- Titulek: LED s vlnami IR signálu ---------- */
+h1 {
+  --u: calc(1ch - .03em);   /* šířka jednoho písmene v monospace */
+  margin: 1.5rem 0 .5rem;
+  font: 900 clamp(2.6rem, 14vw, 6rem)/1 var(--mono);
+  letter-spacing: -.03em;
+  /* každé písmeno jiná barva: tvrdé pruhy po šířce jednoho znaku */
+  background-image: linear-gradient(90deg,
+    var(--red)    0 var(--u),
+    var(--bone)   0 calc(var(--u) * 2),
+    var(--accent) 0 calc(var(--u) * 3),
+    var(--red)    0 calc(var(--u) * 4),
+    var(--bone)   0 calc(var(--u) * 5),
+    var(--accent) 0 calc(var(--u) * 6),
+    var(--red)    0 calc(var(--u) * 7),
+    var(--bone)   0 calc(var(--u) * 8));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+h1 .led {
+  display: inline-block;
+  width: .2em; height: .2em;
+  margin-left: .12em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffb0b5, var(--red) 55%);
+  animation: vlna 1.6s ease-out infinite;
+}
+@keyframes vlna {
+  0%   { box-shadow: 0 0 10px 2px var(--red), 0 0 0 0 rgba(255, 47, 61, .8); }
+  100% { box-shadow: 0 0 10px 2px var(--red), 0 0 0 .55em rgba(255, 47, 61, 0); }
+}
+
+header p { font-size: 1.2rem; max-width: 38rem; color: #cfc9c0; }
+
+/* ---------- Obsah: tlačítka ---------- */
+.toc { margin: 1.75rem 0 3rem; }
+.toc ul { display: flex; flex-wrap: wrap; gap: .7rem; list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; padding: 0; }
+.toc a {
+  display: block;
+  padding: .5rem 1.1rem;
+  font: 800 .9rem var(--mono);
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--bone);
+  border-radius: 999px;
+  box-shadow: 0 5px 0 #8c867a;
+  transition: transform .08s, box-shadow .08s;
+}
+.toc li:nth-child(even) a { color: #fff; background: var(--red-body); box-shadow: 0 5px 0 #7d0e15; }
+.toc li:nth-child(3n) a { color: var(--ink); background: var(--accent); box-shadow: 0 5px 0 #a37f00; }
+.toc a:hover, .toc a:focus-visible {
+  color: var(--ink);
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+}
+
+/* ---------- Konzole = sekce ---------- */
+section {
+  --body: var(--bone);
+  --fg: var(--ink);
+  --led: var(--red);
+  --glow: rgba(255, 51, 64, .8);
+  --h3: var(--red-body);
+  position: relative;
+  width: 86%;
+  margin: 0 0 var(--gap);
+  padding: 3.2rem clamp(1.1rem, 3vw, 2rem) 1.6rem;
+  color: var(--fg);
+  border: 4px solid var(--ink);
+  border-radius: 32px;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, .45), 0 0 0 2px rgba(255, 255, 255, .06);
+  background-color: var(--body);
+  /* IR příjmač: tmavé okénko vpravo nahoře */
+  background-image:
+    radial-gradient(circle at calc(100% - 2.4rem) 1.7rem, rgba(255, 255, 255, .55) 0 .14rem, transparent .16rem),
+    radial-gradient(circle at calc(100% - 2.4rem) 1.7rem, #3a0b12 0 .75rem, var(--ink) .78rem 1rem, transparent 1.03rem);
+  counter-increment: konzole;
+}
+section:nth-of-type(even) { --body: var(--red-body); --fg: #fff; --led: #ffb3b8; --glow: rgba(255, 255, 255, .6); --h3: var(--accent); }
+section:nth-of-type(even) ul li::before { background: radial-gradient(circle at 35% 35%, #fff, #ffb3b8 65%); box-shadow: 0 0 0 2px var(--ink), 0 0 9px rgba(255, 255, 255, .6); }
+section a { color: inherit; text-decoration-color: currentColor; }
+/* !important: odkaz v poznámce má inline color:inherit */
+section a:hover, section a:focus-visible { color: #fff !important; background: var(--ink); }
+section:nth-of-type(even) { margin-left: auto; }
+
+/* IR vysílač: řada červených LED vlevo nahoře */
+section::before {
+  content: "";
+  position: absolute;
+  top: 1.35rem; left: 1.6rem;
+  width: .8rem; height: .8rem;
+  border-radius: 50%;
+  background: var(--led);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 14px 3px var(--glow),
+    1.7rem 0 0 0 var(--led), 1.7rem 0 0 3px var(--ink), 1.7rem 0 14px 3px var(--glow),
+    3.4rem 0 0 0 var(--led), 3.4rem 0 0 3px var(--ink), 3.4rem 0 14px 3px var(--glow);
+  animation: led var(--cycle) steps(1) infinite;
+}
+/* konzole se střídají: lichá „mluví“, sudá „odpovídá“ */
+section:nth-of-type(even)::before { animation-delay: calc(var(--cycle) / 2); }
+@keyframes led {
+  0%, 38%  { opacity: 1; }
+  12%, 24% { opacity: .25; }   /* rychlé bliknutí = vysílání */
+  50%, 100%{ opacity: 1; }
+}
+
+/* IR paprsek: pulzy letí dolů k další konzoli */
+section:not(:last-of-type)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(-1 * var(--gap) - 4px);
+  width: 8px;
+  height: var(--gap);
+  margin-left: -4px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(to bottom, var(--red) 0 7px, transparent 7px 15px);
+  filter: drop-shadow(0 0 6px var(--red));
+  animation: pulz .55s linear infinite;
+  z-index: -1;
+}
+@keyframes pulz { to { background-position-y: 15px; } }
+
+p:target { scroll-margin-top: 4rem; color: #fff; background: var(--ink); box-shadow: 0 0 0 .5rem var(--ink); border-radius: 4px; }
+section:target { outline: 4px dashed var(--white); outline-offset: 6px; }
+
+/* ---------- Nadpisy v konzoli ---------- */
+h2 {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin: 0 0 1rem;
+  font: 900 clamp(1.5rem, 4vw, 2.1rem)/1.1 var(--sans);
+  letter-spacing: -.02em;
+}
+h2::before {
+  content: counter(konzole);
+  flex: none;
+  display: grid; place-items: center;
+  width: 2.2rem; height: 2.2rem;
+  font: 800 1rem var(--mono);
+  color: var(--ink);
+  background: var(--accent);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .35);
+}
+
+h3 {
+  margin: 1.4rem 0 .4rem;
+  font: 800 .9rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--h3);
+}
+
+p { margin: 0 0 1rem; }
+strong { font-weight: 800; }
+em { font-style: normal; color: var(--ink); background: var(--white); padding: 0 .3em; border-radius: 4px; }
+hr { border: 0; border-top: 4px dotted rgba(255, 255, 255, .3); margin: 2.5rem 0; }
+
+/* ---------- Režimy: karty uvnitř konzole ---------- */
+.modes {
+  display: grid;
+  gap: .9rem;
+  grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr));
+}
+.mode {
+  color: var(--ink);
+  padding: .9rem 1rem 1rem;
+  background: var(--white);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .3);
+}
+.mode h3 {
+  margin: 0 0 .3rem;
+  font: 800 1.05rem var(--sans);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.mode p { margin: 0; font-size: .95rem; }
+
+/* ---------- Seznamy ---------- */
+ul, ol { margin: 0 0 1rem; padding: 0; list-style: none; }
+li { position: relative; margin: .5rem 0; }
+
+ul li { padding-left: 1.8rem; }
+ul li::before {
+  content: "";
+  position: absolute;
+  left: .1rem; top: .45em;
+  width: .75em; height: .75em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffb0b5, var(--red) 60%);
+  box-shadow: 0 0 0 2px var(--ink), 0 0 9px rgba(255, 47, 61, .8);
+}
+
+ol { counter-reset: krok; }
+ol > li { counter-increment: krok; padding-left: 3rem; min-height: 2.1rem; }
+ol > li::before {
+  content: counter(krok);
+  position: absolute;
+  left: 0; top: -.05em;
+  display: grid; place-items: center;
+  width: 2.1rem; height: 2.1rem;
+  font: 800 1rem var(--mono);
+  color: var(--ink);
+  background: var(--accent);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .35);
+}
+
+/* obsah nemá dědit odrážky */
+.toc ul li { padding-left: 0; min-height: 0; }
+.toc ul li::before { content: none; }
+
+/* ---------- Oživení: verdikty a popisy místo pomlček ---------- */
+.v {
+  display: inline-block;
+  margin-left: .45rem;
+  padding: .02rem .7rem;
+  font: 800 .78rem/1.6 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  vertical-align: .08em;
+}
+.v.ok   { color: var(--ink);   background: var(--accent); }
+.v.bad  { color: #fff;         background: var(--ink); }
+.v.meh  { color: var(--ink);   background: var(--white); }
+.detail { display: block; margin-top: .1rem; opacity: .9; }
+.detail::first-letter { text-transform: uppercase; }
+
+/* ---------- Kód ---------- */
+code, kbd, samp, pre { font-family: var(--mono); font-size: .88em; }
+code, kbd {
+  padding: .12em .45em;
+  color: var(--accent);
+  background: var(--ink);
+  border-radius: 6px;
+}
+kbd { box-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
+pre {
+  overflow-x: auto;
+  padding: 1rem;
+  color: var(--accent);
+  background: var(--ink);
+  border-radius: 14px;
+}
+pre code { padding: 0; background: none; }
+
+/* ---------- Tabulka součástek ---------- */
+table {
+  color: var(--ink);
+  display: table;
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: .95rem;
+  background: var(--white);
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+}
+th {
+  text-align: left;
+  padding: .65rem .9rem;
+  font: 800 .78rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--accent);
+  background: var(--ink);
+  white-space: nowrap;
+}
+tr:first-child th:first-child { border-top-left-radius: 11px; }
+tr:first-child th:last-child  { border-top-right-radius: 11px; }
+td, th { padding: .6rem .9rem; vertical-align: top; }
+tr + tr td { border-top: 2px solid rgba(14, 14, 16, .14); }
+tr:hover td { background: #ffe9ea; }
+td.ref {
+  font: 800 .9rem var(--mono);
+  color: #c4151f;
+  white-space: nowrap;
+}
+td.desc { font-size: .93rem; }
+
+/* ---------- Citace = zpráva v bublině ---------- */
+blockquote, .note {
+  color: var(--ink);
+  position: relative;
+  margin: 1.4rem 0 1.8rem;
+  padding: .9rem 1.2rem;
+  font-weight: 700;
+  background: var(--white);
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+}
+blockquote::after, .note::after {
+  content: "";
+  position: absolute;
+  left: 2.2rem; bottom: -.9rem;
+  width: 1.1rem; height: 1.1rem;
+  background: var(--white);
+  border-right: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  transform: skewX(35deg) rotate(0deg);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+blockquote > :last-child, .note > :last-child { margin-bottom: 0; }
+.note { font-weight: 600; font-size: .96rem; }
+.note > p { margin: 0; }
+
+details { color: var(--ink); margin: .75rem 0; padding: .6rem 1rem; background: var(--white); border: 3px solid var(--ink); border-radius: 14px; }
+summary { cursor: pointer; font: 800 .95rem var(--mono); }
+
+img, svg, video { max-width: 100%; height: auto; border: 3px solid var(--ink); border-radius: 14px; }
+
+footer { margin-top: 1rem; text-align: center; font: .85rem var(--mono); color: #8d8a84; }
+
+::selection { background: var(--accent); color: var(--ink); }
+
+/* ---------- Mobil: konzole pod sebou, paprsek zůstává ---------- */
+@media (max-width: 640px) {
+  :root { --gap: 2.2rem; }
+  section { width: 100%; padding-top: 3rem; border-radius: 26px; }
+  section:nth-of-type(even) { margin-left: 0; }
+  section::before { left: 1.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  h1 .led, section::before, section::after { animation: none; }
+  * { transition: none !important; }
+}
+
+@media print {
+  body { background: #fff; color: #000; }
+  section { width: 100%; box-shadow: none; background: #fff; break-inside: avoid; }
+  section::before, section::after, .toc, .back { display: none; }
+  h1 { color: #000; background: none; }
+}
+</style>
 </head>
 <body>
   <header>
@@ -98,7 +443,8 @@
       </ul>
     </nav>
 
-    <h2 id="rezimy">Režimy</h2>
+    <section id="rezimy">
+    <h2>Režimy</h2>
     <div class="modes">
       <div class="mode"><h3>🎲 Kostka</h3><p>Stisknutím tlačítka Action se spustí generování náhodného čísla na všech zařízeních v dosahu, která jsou ve stejném režimu.</p></div>
       <div class="mode"><h3>📡 Telegraf</h3><p>Tlačítkem Action můžeš vysílat zprávu, například v Morseově abecedě. Na všech ostatních zařízeních v dosahu a ve stejném režimu se při příjmu rozsvítí všechny LED. Vysílat může vždy jen jeden účastník.</p></div>
@@ -107,8 +453,10 @@
       <div class="mode"><h3>⏱️ Časovač</h3><p>Tlačítkem Action se na všech zařízeních v dosahu a ve stejném režimu spustí 30sekundový odpočet.</p></div>
       <div class="mode"><h3>🎯 Hra</h3><p>Hra pro jednoho hráče. Tlačítkem Action se vygeneruje náhodný cíl. Zaměřovač se pohybuje ze strany na stranu a ty musíš cíl zasáhnout tlačítkem Action. Po každém úspěšném zásahu se pohyb zaměřovače trochu zrychlí.</p></div>
     </div>
+    </section>
 
-    <h2 id="fungovani">Jak to celé funguje?</h2>
+    <section id="fungovani">
+    <h2>Jak to celé funguje?</h2>
     <p>Důležité jsou všechny části stavebnice, ale tou úplně nejdůležitější je ten
        šváb s mnoha nožičkami uprostřed. To je mikrokontrolér, který obsahuje program
        LottuLED, reaguje na stisky tlačítek, zpracovává signál z infračerveného
@@ -129,8 +477,10 @@
        obsah zprávy. Těmto domluveným pravidlům se říká protokol.</p>
     <p>A to je celé. LottuLED si pomocí infračerveného vysílače a přijímače předávají
        zprávy podle domluveného protokolu. Vše řídí mikrokontrolér uprostřed.</p>
+    </section>
 
-    <h2 id="soucastky">Součástky</h2>
+    <section id="soucastky">
+    <h2>Součástky</h2>
     <table>
       <tr><th>Ref</th><th>Popis</th></tr>
       <tr><td class="ref">BT1</td><td class="desc">Držák baterií.</td></tr>
@@ -167,8 +517,10 @@
        to nejde přes žádný rezistor, vyhraje 0. Pustíš tlačítko, odpojíš pin od země
        a rezistor si pin opět přitáhne nahoru. Aby se ušetřilo, bývají pullup
        rezistory součástí mikrokontroléru a nemusí se na desku pájet zvlášť.</p>
+    </section>
 
-    <h2 id="osazeni">Osazení</h2>
+    <section id="osazeni">
+    <h2>Osazení</h2>
     <h3>Co budeš potřebovat?</h3>
     <ul>
       <li><strong>Páječku</strong> — to je to, čím se pájí.</li>
@@ -229,7 +581,7 @@
        utrhnout pájecí plošku od cesty, kterou je LED připojena ke zbytku obvodu.
        Cesty jsou kolem pájecích plošek sice rozšířené, aby se riziko snížilo,
        ale při tomto postupu nikdy nebude nulové.</p>
-    <p>Pokud se ti to náhodou stane, dá se to opravit. Z přerušené cesty opatrně
+    <p id="oprava-plosky">Pokud se ti to náhodou stane, dá se to opravit. Z přerušené cesty opatrně
        seškrab špičkou nože pájecí masku (to je ten černý lak), nanes tavidlo
        a cestu propoj cínem. Pokud kus cesty chybí, můžeš k propojení použít kousek
        nožičky rezistoru.</p>
@@ -251,18 +603,20 @@
       <li>Vypínač</li>
       <li>Držák baterií — je umístěný z druhé strany ;-)</li>
     </ol>
+    </section>
 
-    <h2 id="oziveni">Oživení</h2>
+    <section id="oziveni">
+    <h2>Oživení</h2>
     <p>Pokud máš multimetr, je dobré před vložením baterií alespoň ověřit, zda nejsou
        napájecí vývody ve zkratu, tedy zda není někde něco tragicky špatně. Pokud
        multimetr nemáš, připoj baterie a chvíli pozoruj, co se děje.</p>
     <ul>
-      <li>Rozsvítí se první LED — dobře.</li>
-      <li>Z obvodu stoupá kouř — špatně.</li>
-      <li>Baterie se přehřívají — špatně.</li>
-      <li>Nic se nerozsvítilo — not good, not terrible.</li>
+      <li>Rozsvítí se první LED <span class="v ok">dobře</span></li>
+      <li>Z obvodu stoupá kouř <span class="v bad">špatně</span></li>
+      <li>Baterie se přehřívají <span class="v bad">špatně</span></li>
+      <li>Nic se nerozsvítilo <span class="v meh">not good, not terrible</span></li>
     </ul>
-    <p>Pokud se rozsvítila první LED, je to známka správné funkce.</p>
+    <h3>Pokud se rozsvítila první LED, je to známka správné funkce</h3>
     <ul>
       <li>Vyzkoušej tlačítko Action. V prvním režimu spouští náhodné generování čísla.</li>
       <li>Tlačítkem Mode proklikej všechny LED.</li>
@@ -277,30 +631,31 @@
     <h3>Pokud něco nefunguje, jak má</h3>
     <p>Stručný přehled nejčastějších problémů:</p>
     <ul>
-      <li><strong>Špatně nasazené baterie</strong> — občas se stane, že pružina u některé
+      <li><strong>Špatně nasazené baterie</strong><span class="detail">občas se stane, že pružina u některé
           z krajních baterií nedokáže odtlačit baterii tak, aby byla na druhé straně
           v kontaktu s držákem. Zatlač prstem postupně na všechny baterie ve směru
-          tlaku pružin.</li>
-      <li><strong>Studený spoj kdekoliv</strong> — najít, opravit.</li>
-      <li><strong>Vytržená pájecí ploška u LED</strong> — postup opravy viz výše.</li>
-      <li><strong>Opačně připojená LED</strong> — zábava na dlouhé zimní večery.</li>
-      <li><strong>Zkratované vývody u trojnohých součástek</strong> — podle toho, které
-          to byly: odsát, opravit, uvidí se.</li>
-      <li><strong>Zatečené tavidlo v tlačítku</strong> — vykoupat v isopropanolu.</li>
+          tlaku pružin.</span></li>
+      <li><strong>Studený spoj kdekoliv</strong><span class="detail">najít, opravit.</span></li>
+      <li><strong>Vytržená pájecí ploška u LED</strong><span class="detail">postup opravy <a href="#oprava-plosky">viz výše</a>.</span></li>
+      <li><strong>Opačně připojená LED</strong><span class="detail">zábava na dlouhé zimní večery.</span></li>
+      <li><strong>Zkratované vývody u trojnohých součástek</strong><span class="detail">podle toho, které
+          to byly: odsát, opravit, uvidí se.</span></li>
+      <li><strong>Zatečené tavidlo v tlačítku</strong><span class="detail">vykoupat v isopropanolu.</span></li>
     </ul>
     <h3>Další možné problémy, ale ne tak časté</h3>
     <ul>
-      <li><strong>Zkratované vývody mikrokontroléru</strong> — podle toho, které to byly:
-          odsát, uvidí se.</li>
-      <li><strong>Opačně připojený elektrolytický kondenzátor</strong> — pravděpodobně
-          při té příležitosti zjistíš, k čemu byl na něm ten křížek.</li>
-      <li><strong>Opačně připojené napájecí napětí</strong> — nový kit můžeš objednat.</li>
+      <li><strong>Zkratované vývody mikrokontroléru</strong><span class="detail">podle toho, které to byly:
+          odsát, uvidí se.</span></li>
+      <li><strong>Opačně připojený elektrolytický kondenzátor</strong><span class="detail">pravděpodobně
+          při této příležitosti zjistíš, k čemu byl nahoře vylisovaný ten křížek.</span></li>
+      <li><strong>Opačně připojené napájecí napětí</strong><span class="detail">nový kit můžeš objednat.</span></li>
     </ul>
     <div class="note">
       <p>Objednávky zatím nejsou spuštěné. Zajímá-li tě LottuLED, napiš na
          <a href="mailto:petr.satka@gmail.com" style="color:inherit">petr.satka@gmail.com</a>.</p>
     </div>
-  </main>
+    </section>
+</main>
 
   <footer>LottuLED — hobby projekt.</footer>
 </body>
