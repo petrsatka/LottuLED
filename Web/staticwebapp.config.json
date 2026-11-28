@@ -1,0 +1,18 @@
+{
+  "//": "Case-insensitive entry points for the LottuLED page: folder on disk is lottuLED (case-sensitive CDN). Explicit rewrites accept all case variants and keep the URL as typed. Everything unmatched falls back to the hub (/index.html).",
+  "trailingSlash": "auto",
+  "routes": [
+    { "route": "/lottuLED",    "rewrite": "/lottuLED/index.html" },
+    { "route": "/lottuLED/*",  "rewrite": "/lottuLED/index.html" },
+    { "route": "/lottuled",    "rewrite": "/lottuLED/index.html" },
+    { "route": "/lottuled/*",  "rewrite": "/lottuLED/index.html" },
+    { "route": "/LottuLED",    "rewrite": "/lottuLED/index.html" },
+    { "route": "/LottuLED/*",  "rewrite": "/lottuLED/index.html" },
+    { "route": "/Lottuled",    "rewrite": "/lottuLED/index.html" },
+    { "route": "/Lottuled/*",  "rewrite": "/lottuLED/index.html" }
+  ],
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": []
+  }
+}
