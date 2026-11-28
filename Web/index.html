@@ -52,5 +52,16 @@
     </a>
   </main>
   <footer>petr satka</footer>
+  <script>
+    // Case safety net: any /lottuled* spelling that misses the explicit
+    // routes in staticwebapp.config.json lands here (navigationFallback)
+    // and gets bounced to the canonical capitalization.
+    (function () {
+      var p = location.pathname.toLowerCase();
+      if (p === '/lottuled' || p === '/lottuled/' || p.indexOf('/lottuled/') === 0) {
+        location.replace('/lottuLED/');
+      }
+    })();
+  </script>
 </body>
 </html>

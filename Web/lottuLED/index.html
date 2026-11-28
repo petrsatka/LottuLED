@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LottuLED — LED telegrafní modul s IR hrou</title>
-  <meta name="description" content="LottuLED: kapesní LED telegrafní modul s infrakomunikací. DICE, MORSE, LIGHT, DETECTOR, TIMER a SHOOTER.">
+  <title>LottuLED — stavebnice dvou IR konzolí</title>
+  <meta name="description" content="LottuLED: stavebnice dvou konzolí, které spolu komunikují po infrakomunikaci — kostka, telegraf, světlo, detektor, časovač a hra pro jednoho hráče.">
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: #0f1115; color: #e8e6e3;
-      line-height: 1.6; min-height: 100vh;
+      line-height: 1.65; min-height: 100vh;
       display: flex; flex-direction: column;
     }
     header {
@@ -24,64 +24,284 @@
       background: #ffb340; box-shadow: 0 0 0.35em 0.1em rgba(255, 179, 64, 0.55);
       margin: 0 0.12em; vertical-align: 0.06em;
     }
-    header p { color: #9aa3ad; max-width: 42ch; margin: 0.8rem auto 0; }
-    main { flex: 1; width: 100%; max-width: 62rem; margin: 0 auto; padding: 1.5rem; }
+    header p { color: #9aa3ad; max-width: 48ch; margin: 0.8rem auto 0; }
+    nav.back { text-align: center; margin-bottom: 1.4rem; }
+    nav.back a { color: #59626e; font-size: 0.9rem; text-decoration: none; }
+    main { flex: 1; width: 100%; max-width: 52rem; margin: 0 auto; padding: 1.5rem; }
+    h2 {
+      font-size: 1.35rem; color: #ffc46b; margin: 2.4rem 0 0.7rem;
+      padding-top: 0.4rem; border-top: 1px solid #1c212b;
+    }
+    h2:first-of-type { margin-top: 0.6rem; }
+    h3 { font-size: 1.08rem; color: #ffc46b; margin: 1.5rem 0 0.4rem; }
+    p { color: #c7cdd6; margin: 0.6rem 0; }
+    ul, ol { margin: 0.5rem 0 0.5rem 1.4rem; color: #c7cdd6; }
+    li { margin: 0.28rem 0; }
+    .toc {
+      background: #171b23; border: 1px solid #232936; border-radius: 0.7rem;
+      padding: 1rem 1.2rem; margin: 0.4rem 0 1rem;
+    }
+    .toc ul { list-style: none; margin-left: 0; }
+    .toc a { color: #ffc46b; text-decoration: none; }
     .modes {
       display: grid; gap: 0.8rem;
-      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+      margin-top: 0.8rem;
     }
     .mode {
       background: #171b23; border: 1px solid #232936; border-radius: 0.7rem;
       padding: 1rem 1.1rem;
     }
-    .mode h2 { font-size: 1.05rem; color: #ffc46b; }
-    .mode p { color: #aab2bd; font-size: 0.92rem; margin-top: 0.3rem; }
-    section.tech {
-      margin-top: 2.2rem; background: #171b23; border: 1px solid #232936;
-      border-radius: 0.7rem; padding: 1.2rem 1.3rem;
+    .mode h3 { margin: 0 0 0.3rem; font-size: 1.05rem; }
+    table {
+      width: 100%; border-collapse: collapse; margin-top: 0.6rem;
+      font-size: 0.94rem;
     }
-    section.tech h2 { font-size: 1.05rem; color: #ffc46b; margin-bottom: 0.5rem; }
-    section.tech ul { list-style: none; }
-    section.tech li { padding: 0.18rem 0 0.18rem 1.4rem; position: relative; color: #aab2bd; font-size: 0.94rem; }
-    section.tech li::before { content: "▸"; position: absolute; left: 0.3rem; color: #59626e; }
+    th, td {
+      text-align: left; vertical-align: top;
+      padding: 0.5rem 0.6rem; border-bottom: 1px solid #232936;
+    }
+    th { color: #ffc46b; font-weight: 600; }
+    td.ref { color: #e8e6e3; white-space: nowrap; font-family: ui-monospace, monospace; }
+    td.desc { color: #aab2bd; }
+    .note {
+      background: #171b23; border: 1px solid #232936; border-left: 3px solid #ffb340;
+      border-radius: 0.5rem; padding: 0.9rem 1.1rem; margin: 1rem 0;
+      color: #aab2bd; font-size: 0.94rem;
+    }
     footer {
       text-align: center; color: #59626e; font-size: 0.85rem;
-      padding: 1.5rem; border-top: 1px solid #1c212b;
+      padding: 1.5rem; border-top: 1px solid #1c212b; margin-top: 2.4rem;
     }
   </style>
 </head>
 <body>
   <header>
-    <nav style="text-align:center; margin-bottom:1.2rem;">
-      <a href="/" style="color:#59626e; font-size:0.9rem; text-decoration:none;">← Rozcestník</a>
+    <nav class="back">
+      <a href="/">← Rozcestník</a>
     </nav>
     <h1>LottuLED<span class="led"></span></h1>
-    <p>Kapesní LED telegrafní modul: po drátě ne, vzduchem — infrakomunikace
-       mezi dvěma kusy, Morseovka a na konci i přestřelka.</p>
+    <p>LottuLED je stavebnice dvou konzolí, které spolu umí komunikovat a podporují
+       šest různých funkcí. S LottuLED získáš losovací zařízení, telegraf,
+       dálkově ovládané světlo, detektor infračerveného přenosu, dálkově
+       ovládaný časovač a hru pro jednoho hráče.</p>
   </header>
 
   <main>
+    <nav class="toc">
+      <ul>
+        <li><a href="#rezimy">Režimy</a></li>
+        <li><a href="#fungovani">Jak to celé funguje?</a></li>
+        <li><a href="#soucastky">Součástky</a></li>
+        <li><a href="#osazeni">Osazení</a></li>
+        <li><a href="#oziveni">Oživení</a></li>
+      </ul>
+    </nav>
+
+    <h2 id="rezimy">Režimy</h2>
     <div class="modes">
-      <div class="mode"><h2>DICE 🎲</h2><p>Náhodné číslo 1–6 na šesti LED; stiskem si ho protější kus nechá zobrazit také.</p></div>
-      <div class="mode"><h2>MORSE</h2><p>Držíš-li tlačítko, modul odvysílá tvoji zprávu; druhý kus ji přijme a celou dobu rozsvítí své LED.</p></div>
-      <div class="mode"><h2>LIGHT</h2><p>Po příjmu LIGHT kódu se všechny LED protějšího kusu přepnou: svítící zhasnou, zhasnuté rozsvítí.</p></div>
-      <div class="mode"><h2>DETECTOR</h2><p>Citlivá hlídka IR provozu: uvidí-li signál, rozsvítí — ticho zhasne.</p></div>
-      <div class="mode"><h2>TIMER ⏱️</h2><p>Odpočet na LED: všech šest svítí, každých 5 s jeden zhasne, na konci všem bliká.</p></div>
-      <div class="mode"><h2>SHOOTER 🎯</h2><p>Cíl svítí tlumeným jasem, zaměřovač obíhá — stiskni právě tehdy, když přechází přes cíl. Každý zásah zaměřovač zrychlí.</p></div>
+      <div class="mode"><h3>🎲 Kostka</h3><p>Stisknutím tlačítka Action se spustí generování náhodného čísla na všech zařízeních v dosahu, která jsou ve stejném režimu.</p></div>
+      <div class="mode"><h3>📡 Telegraf</h3><p>Tlačítkem Action můžeš vysílat zprávu, například v Morseově abecedě. Na všech ostatních zařízeních v dosahu a ve stejném režimu se při příjmu rozsvítí všechny LED. Vysílat může vždy jen jeden účastník.</p></div>
+      <div class="mode"><h3>💡 Světlo</h3><p>Dálkově ovládané světlo. Stisknutím Action se rozsvítí ostatní zařízení v dosahu a ve stejném režimu. Při dalším stisknutí zhasnou.</p></div>
+      <div class="mode"><h3>🔎 Detektor</h3><p>Blikáním všech LED indikuje příjem infračerveného vysílání, například z dálkových ovladačů, senzorů přiblížení v mobilních telefonech nebo dokovacích stanic robotických vysavačů.</p></div>
+      <div class="mode"><h3>⏱️ Časovač</h3><p>Tlačítkem Action se na všech zařízeních v dosahu a ve stejném režimu spustí 30sekundový odpočet.</p></div>
+      <div class="mode"><h3>🎯 Hra</h3><p>Hra pro jednoho hráče. Tlačítkem Action se vygeneruje náhodný cíl. Zaměřovač se pohybuje ze strany na stranu a ty musíš cíl zasáhnout tlačítkem Action. Po každém úspěšném zásahu se pohyb zaměřovače trochu zrychlí.</p></div>
     </div>
 
-    <section class="tech">
-      <h2>Pod kapotou</h2>
-      <ul>
-        <li>ATtiny414, firmware přes Serial UPDI — celý produkt na jedné 14pinové destičce</li>
-        <li>IR vysílač 38,2 kHz + příjem TSOP38428 (společný pulzový protokol pro TX i RX)</li>
-        <li>6 režimových LED, 2 tlačítka (mód, akce), persistence zvoleného módu v EEPROM</li>
-        <li>Herní PWM cíle řízená interním časovačem TCB0</li>
-        <li>Firmware ~3,9 kB: 96 % z 4 kB flash, RAM 89/256 B</li>
-      </ul>
-    </section>
+    <h2 id="fungovani">Jak to celé funguje?</h2>
+    <p>Důležité jsou všechny části stavebnice, ale tou úplně nejdůležitější je ten
+       šváb s mnoha nožičkami uprostřed. To je mikrokontrolér, který obsahuje program
+       LottuLED, reaguje na stisky tlačítek, zpracovává signál z infračerveného
+       přijímače, vysílá signál pomocí infračervené LED a rozsvěcí jednotlivé LED.</p>
+    <p>Vepředu je infračervená LED (ta průhledná), která slouží jako vysílač,
+       a infračervený přijímač (součástka se třemi nožičkami a vybouleninou).
+       Přijímač umí zpracovat signál z vysílače druhé konzole a předat ho do
+       mikrokontroléru, který podle zvoleného režimu rozhodne, co se signálem udělá.</p>
+    <p>Infračervený přijímač je docela chytrá součástka a nedá se ošidit jen tak
+       nějakým infračerveným zářením ze sluníčka nebo zářivek. Přijímá pouze signál
+       modulovaný na 38 kHz. Co to znamená? Signál, který má projít přijímačem, musí
+       blikat přibližně 38 000krát za sekundu. Pokud chce jedna konzole druhé něco
+       sdělit, musí svou infračervenou LED rozblikat na této frekvenci, aby ji
+       přijímač viděl. Tím, že na chvíli přestane blikat a pak zase začne, může podle
+       domluvených znamení předávat informace druhé konzoli. Je to něco jako kouřové
+       signály. Například tři dlouhé sekvence blikání s dlouhými pauzami mohou znamenat
+       „tady jsem, teď se dívej, co ti řeknu", a další různě dlouhé sekvence pak nesou
+       obsah zprávy. Těmto domluveným pravidlům se říká protokol.</p>
+    <p>A to je celé. LottuLED si pomocí infračerveného vysílače a přijímače předávají
+       zprávy podle domluveného protokolu. Vše řídí mikrokontrolér uprostřed.</p>
+
+    <h2 id="soucastky">Součástky</h2>
+    <table>
+      <tr><th>Ref</th><th>Popis</th></tr>
+      <tr><td class="ref">BT1</td><td class="desc">Držák baterií.</td></tr>
+      <tr><td class="ref">C1</td><td class="desc">Kondenzátor, který stabilizuje napájení mikrokontroléru. Vyrovnává krátké špičky v odběru z baterií.</td></tr>
+      <tr><td class="ref">C2</td><td class="desc">Spolu s rezistorem R9 tvoří filtr, který zabraňuje pronikání falešných signálů do přijímače.</td></tr>
+      <tr><td class="ref">C3</td><td class="desc">Stejně jako C1 stabilizuje napájení mikrokontroléru. Má na starost pokrývat větší výkyvy v napájení.</td></tr>
+      <tr><td class="ref">D1–D6</td><td class="desc">LED sloužící k zobrazení informací.</td></tr>
+      <tr><td class="ref">D7</td><td class="desc">Infračervená LED, která se používá k vysílání.</td></tr>
+      <tr><td class="ref">J1</td><td class="desc">Neosazuje se — standardní kit lištu nedodává. Jsou zde vyvedeny napájecí a programovací piny a také sériový výstup. MCU je dodávané předprogramované; chceš-li nahrát vlastní program, osadíš si lištu sám.</td></tr>
+      <tr><td class="ref">Q1</td><td class="desc">Tranzistor, pomocí kterého mikrokontrolér rozsvěcuje vysílací LED. IR LED musí vysílat větším výkonem, než je mikrokontrolér schopný dodat na jednom pinu, proto se používá tranzistor ke spínání. Potřebný proud pak neteče přes pin, ale přes tranzistor.</td></tr>
+      <tr><td class="ref">R1–R6</td><td class="desc">Ochranné rezistory k LED, které omezují proud protékající LED. Bez nich by se LED zničily a pravděpodobně by došlo i k poškození mikrokontroléru.</td></tr>
+      <tr><td class="ref">R7</td><td class="desc">Omezuje proud protékající infračervenou LED.</td></tr>
+      <tr><td class="ref">R8</td><td class="desc">Omezuje proud protékající bází tranzistoru. Pro sepnutí tranzistoru stačí malý proud, který zajišťuje tento rezistor mezi pinem a bází.</td></tr>
+      <tr><td class="ref">R9</td><td class="desc">Spolu s kondenzátorem C2 tvoří filtr, který zabraňuje pronikání falešných signálů do přijímače.</td></tr>
+      <tr><td class="ref">RCV1</td><td class="desc">Přijímač infračerveného signálu. Dvě nožky slouží k napájení a třetí se připojí k zemi pokaždé, když se na vstupu objeví signál. Výstup je tedy digitální, ale otočený: 1 — nic se neděje, 0 — signál.</td></tr>
+      <tr><td class="ref">SW1, SW2</td><td class="desc">Tlačítka. Mačkají se. Jsou připojena k mikrokontroléru. Pokaždé, když tlačítko zmáčkneš, připojí nožičku mikrokontroléru na zem. Je to podobný princip jako u přijímače: nic se neděje je logická 1, zmáčknutí je logická 0.</td></tr>
+      <tr><td class="ref">S1</td><td class="desc">Hlavní vypínač.</td></tr>
+      <tr><td class="ref">U2</td><td class="desc">ATtiny414 — mikrokontrolér obsahující program pro ovládání celé stavebnice.</td></tr>
+    </table>
+    <div class="note">
+      <p>Možná sis všiml jednoho detailu: kde se bere logická 1, když ani tlačítko,
+         ani přijímač nemají nožičku připojenou ke kladnému napětí? Přijímač má
+         nožičku na napájecí napětí připojenou uvnitř pouzdra přes takzvaný pullup
+         rezistor. Tlačítka nic takového nemají, ale mikrokontrolér umí připojit
+         vnitřní pullup rezistor na každém pinu.</p>
+    </div>
+    <p><strong>Co je to pullup rezistor?</strong> Když tlačítko zmáčkneš, je vše jasné.
+       Pin je připojený na záporný pól baterie a mikrokontrolér tím ví, že je tam
+       logická 0. Pokud je tlačítko uvolněné, zůstává pin ve vzduchu, nepřipojený
+       k ničemu. To je pro mikrokontrolér stav, který neumí s jistotou rozpoznat.
+       Proto se pin připojuje na napájecí napětí přes takzvaný pullup rezistor.
+       Bývá to hodně velký rezistor, aby jím netekl velký proud. Ten drží pin
+       v logické 1. Když zmáčkneš tlačítko, připojíš pin přímo na zem, a protože
+       to nejde přes žádný rezistor, vyhraje 0. Pustíš tlačítko, odpojíš pin od země
+       a rezistor si pin opět přitáhne nahoru. Aby se ušetřilo, bývají pullup
+       rezistory součástí mikrokontroléru a nemusí se na desku pájet zvlášť.</p>
+
+    <h2 id="osazeni">Osazení</h2>
+    <h3>Co budeš potřebovat?</h3>
+    <ul>
+      <li><strong>Páječku</strong> — to je to, čím se pájí.</li>
+      <li><strong>Pájku</strong> — cín.</li>
+      <li><strong>Tavidlo</strong> — nejlépe ve formě pasty. Používáš-li tekuté tavidlo,
+          vyhni se jeho použití v okolí tlačítek a vypínače. Ta potvora tam dokáže
+          zatéct i z druhé strany desky a tlačítka pak přestanou tlačítkovat.
+          Pokud se ti to stane, propláchni tlačítka isopropanolem.</li>
+      <li><strong>Malé boční štípací kleště.</strong></li>
+      <li><strong>Možná odsávačku cínu.</strong></li>
+    </ul>
+    <h3>Tipy pro úspěšné osazení</h3>
+    <ul>
+      <li>Pájej čistým hrotem.</li>
+      <li>Hrot čisti vždy PŘED pájením, nejlépe před každou součástkou. Po pájení
+          naopak trocha cínu na hrotu zabraňuje oxidaci.</li>
+      <li>Pokud hrot čistíš houbičkou, nezapomeň ji navlhčit. Drátěnka je ale lepší,
+          nesnižuje tolik teplotu hrotu.</li>
+      <li>Dodržuj teplotu odpovídající použité pájce.</li>
+      <li>Spoje zbytečně nepřehřívej.</li>
+      <li>Pro usnadnění můžeš před pájením nanést trochu tavidla, i když používáš
+          pájku, která tavidlo už obsahuje.</li>
+      <li>Postupuj od nejnižších součástek k nejvyšším.</li>
+      <li>Zejména u elektrolytických kondenzátorů a LED pozor na polaritu.</li>
+    </ul>
+    <h3>Mikrokontrolér</h3>
+    <p>Je to jednodušší, než se zdá. Jen si dej pozor, ať ho správně otočíš:
+       puntík na puntík. Pro osazení tohoto typu pouzdra existuje více postupů.
+       Můj oblíbený je tento:</p>
+    <ol>
+      <li>Nanes tavidlo, nejlépe ve formě pasty, na pájecí plošky.</li>
+      <li>Plošky lehce pocínuj.</li>
+      <li>Znovu nanes tavidlo.</li>
+      <li>Polož mikrokontrolér přesně na pájecí plošky. Plošky jsou schválně trochu prodloužené.</li>
+      <li>Pinzetou drž mikrokontrolér na místě a prohřej jednu nožku.</li>
+      <li>Pak postupně, pohybem směrem od součástky, připájej všechny vývody troškou cínu.</li>
+      <li>Zkontroluj, zda nejsou některé vývody zkratované. Pokud jsou, obvykle není nutné používat odsávačku. Stačí čistým hrotem stáhnout cín šikmo do součástky k jednomu z vývodů.</li>
+      <li>Zbytky tavidla očisti isopropanolem.</li>
+    </ol>
+    <h3>Trojnohé součástky (tranzistor a přijímač)</h3>
+    <p>Tranzistor má na desce záměrně plošky dál od sebe, aby se lépe pájel. Nožičky
+       proto musíš pinzetou nebo kleštičkami trochu roztáhnout. Trojnohé součástky
+       vždy začínej pájet od prostřední nožičky. Je kolem ní nejméně místa, takže se
+       ti může stát, že se hrotem dotkneš druhého vývodu. To je lepší, když se tak
+       stane ve chvíli, kdy kolem druhého vývodu ještě není cín. Snížíš tak riziko,
+       že se plošky vzájemně propojí. Pokud se to přesto stane, odsaj cín odsávačkou.</p>
+    <h3>LED</h3>
+    <p>Tady je to trochu oříšek. Ideální by bylo zafixovat LED před pájením na své
+       místo, například lepicí páskou, a připájet je na první dobrou. To se ale nevždy
+       podaří tak, aby to vypadalo dobře. Občas některá vyčnívá nebo je nakřivo.
+       Pokus se tedy LED zafixovat co nejlépe, jak jsi zvyklý: lepicí páskou nebo
+       opřením o podložku. Pozor na polaritu. Odpájet LED je ještě větší oříšek
+       a určitě si to nechceš zkoušet. Delší nožička je plus.</p>
+    <p>Jakmile máš LED ve správné poloze, připájej u každé jen jeden vývod. Potom
+       zkontroluj polohu. Pokud se ti některá nelíbí, jemně na ni přitlač prstem
+       a spoj znovu prohřej. Tento postup má ale jedno riziko, se kterým je nutné
+       počítat. Pokud budeš moc tlačit, příliš hřát nebo hřát moc dlouho, můžeš
+       utrhnout pájecí plošku od cesty, kterou je LED připojena ke zbytku obvodu.
+       Cesty jsou kolem pájecích plošek sice rozšířené, aby se riziko snížilo,
+       ale při tomto postupu nikdy nebude nulové.</p>
+    <p>Pokud se ti to náhodou stane, dá se to opravit. Z přerušené cesty opatrně
+       seškrab špičkou nože pájecí masku (to je ten černý lak), nanes tavidlo
+       a cestu propoj cínem. Pokud kus cesty chybí, můžeš k propojení použít kousek
+       nožičky rezistoru.</p>
+    <h3>Tlačítka</h3>
+    <p>Můžeš je pájet až na konec. Mají zacvakávací nožičky a je kolem nich dost
+       místa. Pokud si netroufáš nechat je na konec, zařaď je za rezistory.
+       Jsou obdélníkové, otoč je správně a pak hezky zapadnou.</p>
+    <h3>Doporučené pořadí pro osazení</h3>
+    <ol>
+      <li>Mikrokontrolér</li>
+      <li>Rezistory</li>
+      <li>LED</li>
+      <li>Vysílací LED</li>
+      <li>Přijímač</li>
+      <li>C1</li>
+      <li>Q1</li>
+      <li>Zbylé kondenzátory</li>
+      <li>Tlačítka</li>
+      <li>Vypínač</li>
+      <li>Držák baterií — je umístěný z druhé strany ;-)</li>
+    </ol>
+
+    <h2 id="oziveni">Oživení</h2>
+    <p>Pokud máš multimetr, je dobré před vložením baterií alespoň ověřit, zda nejsou
+       napájecí vývody ve zkratu, tedy zda není někde něco tragicky špatně. Pokud
+       multimetr nemáš, připoj baterie a chvíli pozoruj, co se děje.</p>
+    <ul>
+      <li>Rozsvítí se první LED — dobře.</li>
+      <li>Z obvodu stoupá kouř — špatně.</li>
+      <li>Baterie se přehřívají — špatně.</li>
+      <li>Nic se nerozsvítilo — not good, not terrible.</li>
+    </ul>
+    <p>Pokud se rozsvítila první LED, je to známka správné funkce.</p>
+    <ul>
+      <li>Vyzkoušej tlačítko Action. V prvním režimu spouští náhodné generování čísla.</li>
+      <li>Tlačítkem Mode proklikej všechny LED.</li>
+      <li>Správné zapojení vysílací LED můžeš ověřit v režimu Telegraf. Pozoruj
+          vysílací LED zepředu přes kameru telefonu a mačkej Action. Na displeji
+          by měla svítit.</li>
+      <li>Přijímač můžete zkontrolovat nejlépe v režimu Detektor, kdy na něj vyšleš
+          signál z druhého LottuLED v režimu Telegraf. Můžete použít i dálkové
+          ovládání k televizi, rádio nebo klimatizaci. Dnes většina pracuje
+          na 38 kHz.</li>
+    </ul>
+    <h3>Pokud něco nefunguje, jak má</h3>
+    <p>Stručný přehled nejčastějších problémů:</p>
+    <ul>
+      <li><strong>Špatně nasazené baterie</strong> — občas se stane, že pružina u některé
+          z krajních baterií nedokáže odtlačit baterii tak, aby byla na druhé straně
+          v kontaktu s držákem. Zatlač prstem postupně na všechny baterie ve směru
+          tlaku pružin.</li>
+      <li><strong>Studený spoj kdekoliv</strong> — najít, opravit.</li>
+      <li><strong>Vytržená pájecí ploška u LED</strong> — postup opravy viz výše.</li>
+      <li><strong>Opačně připojená LED</strong> — zábava na dlouhé zimní večery.</li>
+      <li><strong>Zkratované vývody u trojnohých součástek</strong> — podle toho, které
+          to byly: odsát, opravit, uvidí se.</li>
+      <li><strong>Zatečené tavidlo v tlačítku</strong> — vykoupat v isopropanolu.</li>
+    </ul>
+    <h3>Další možné problémy, ale ne tak časté</h3>
+    <ul>
+      <li><strong>Zkratované vývody mikrokontroléru</strong> — podle toho, které to byly:
+          odsát, uvidí se.</li>
+      <li><strong>Opačně připojený elektrolytický kondenzátor</strong> — pravděpodobně
+          při té příležitosti zjistíš, k čemu byl na něm ten křížek.</li>
+      <li><strong>Opačně připojené napájecí napětí</strong> — nový kit můžeš objednat.</li>
+    </ul>
+    <div class="note">
+      <p>Objednávky zatím nejsou spuštěné. Zajímá-li tě LottuLED, napiš na
+         <a href="mailto:petr.satka@gmail.com" style="color:inherit">petr.satka@gmail.com</a>.</p>
+    </div>
   </main>
 
-  <footer>LottuLED — hobby projekt. Hardware, KiCad i firmware: <a href="https://github.com/petrsatka/LottuLED" style="color:inherit">github.com/petrsatka/LottuLED</a></footer>
+  <footer>LottuLED — hobby projekt.</footer>
 </body>
 </html>
