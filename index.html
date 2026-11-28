@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rozcestník — petr satka</title>
+  <meta name="description" content="Rozcestník projektů a odkazů.">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #0f1115; color: #e8e6e3;
+      line-height: 1.6; min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    header {
+      padding: 3.5rem 1.5rem 2rem; text-align: center;
+      background: radial-gradient(ellipse at 50% -20%, #1d2330 0%, #0f1115 70%);
+    }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); }
+    header p { color: #9aa3ad; margin-top: 0.6rem; }
+    main { flex: 1; width: 100%; max-width: 36rem; margin: 0 auto; padding: 1.5rem; }
+    .linkcard {
+      display: block; background: #171b23; border: 1px solid #232936;
+      border-radius: 0.7rem; padding: 1.1rem 1.2rem; margin-bottom: 0.8rem;
+      color: inherit; text-decoration: none; transition: border-color 0.15s;
+    }
+    .linkcard:hover { border-color: #ffb340; }
+    .linkcard h2 { font-size: 1.1rem; color: #ffc46b; }
+    .linkcard p { color: #aab2bd; font-size: 0.9rem; margin-top: 0.25rem; }
+    footer {
+      text-align: center; color: #59626e; font-size: 0.85rem;
+      padding: 1.5rem; border-top: 1px solid #1c212b;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Rozcestník</h1>
+    <p>projekty, nástroje a odkazy</p>
+  </header>
+  <main>
+    <a class="linkcard" href="/lottuLED/">
+      <h2>LottuLED</h2>
+      <p>Kapesní LED telegrafní modul s infrakomunikací a herním režimem
+         (ATtiny414, Morseovka, dice, shooter).</p>
+    </a>
+    <a class="linkcard" href="https://github.com/petrsatka">
+      <h2>GitHub</h2>
+      <p>Reposítáře — hardware, KiCad, firmware i jiné projekty.</p>
+    </a>
+  </main>
+  <footer>petr satka</footer>
+</body>
+</html>
