@@ -3,7 +3,7 @@
 #include "ir_protocol.h"
 #include "ir_rx.h"
 
-// Prijimaci cast: TSOP38428 na PA2 (PIN_PA2).
+// Prijimaci cast: TSOP38438 na PA2 (PIN_PA2).
 //
 // TSOP drzi vstup LOW, dokud prijima carrier; bez carrieru je vstup HIGH.
 // Kazda uroven na PA2 je presne jeden prvek vysilaciho pole: sudy index

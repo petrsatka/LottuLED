@@ -10,7 +10,7 @@
 //
 // Hardware pins:
 //   PA3 = IR TX LED (carries the 38.2 kHz carrier) - ir_tx module
-//   PA2 = TSOP38428 input (receiver)               - ir_rx module
+//   PA2 = TSOP38438 input (receiver)               - ir_rx module
 //   PB3 = button (active LOW, internal pullup)     - buttons module
 //
 // Protocol (shared description in ir_protocol.h): frame = identification
@@ -30,7 +30,7 @@
 // back to mode 0 (no trust in the fresh-chip content is needed).
 #define MODE_EEPROM_ADDR 0
 
-// Boot settle time (ms): the TSOP38428 has a power-up transient (output
+// Boot settle time (ms): the TSOP38438 has a power-up transient (output
 // LOW / jitter while AGC settles, see the detector blip mystery), and
 // rxEnable() also seeds a synthetic last-edge stamp. DETECTOR therefore
 // starts counting signals only after DETECTOR_SETTLE_MS from boot.

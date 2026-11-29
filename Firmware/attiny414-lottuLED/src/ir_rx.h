@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-// Prijimac IR pulzovych sekvenci, TSOP38428 na PA2 (detaily v ir_rx.cpp).
+// Prijimac IR pulzovych sekvenci, TSOP38438 na PA2 (detaily v ir_rx.cpp).
 //
 // Prijem nijak automaticky neridi zadny modul (vysilaci modul ir_tx ho
 // behem vysilani vubec neovlivnuje) - zapinani a vypinani prijmu je plne
