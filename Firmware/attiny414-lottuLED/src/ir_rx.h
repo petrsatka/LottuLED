@@ -4,18 +4,20 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-// Prijimac IR pulzovych sekvenci, TSOP38438 na PA2 (detaily v ir_rx.cpp).
+// Receiver of the IR pulse sequences, TSOP38438 on PA2 (details in
+// ir_rx.cpp).
 //
-// Prijem nijak automaticky neridi zadny modul (vysilaci modul ir_tx ho
-// behem vysilani vubec neovlivnuje) - zapinani a vypinani prijmu je plne
-// v rezii volajiciho (aplikace). Behem vlastniho vysilani musi byt prijem
-// vypnuty: volajici vola irRxDisable() pred odvysilanim a irRxEnable()
-// az po skonceni (viz obsluha akci v main.cpp).
+// Reception is not managed automatically by any module (the transmitter
+// module ir_tx does not affect it during transmission at all) - turning
+// the reception on/off is fully up to the caller (the application).
+// During its own transmission the reception must be off: the caller calls
+// irRxDisable() before transmitting and irRxEnable() only after the
+// transmission ends (see the action handlers in main.cpp).
 
-void irRxInit();                     // pin + preruseni + vypocet sync pauzy
-bool irRxGetCommand(uint8_t* code);  // true = prisel kompletni snimek, *code = prijaty kod
-bool irRxQuiet(uint32_t us);         // true = na vstupu TSOP klid jiz aspon `us` us
-void irRxEnable();                   // zapnout prijem (typicky po kontinualnim vysilani)
-void irRxDisable();                  // vypnout prijem (i mezi snimky kontinualniho vysilani)
+void irRxInit();                     // pin + interrupt + sync gap computation
+bool irRxGetCommand(uint8_t* code);  // true = a complete frame arrived, *code = the received code
+bool irRxQuiet(uint32_t us);         // true = TSOP input has been idle for at least `us` us
+void irRxEnable();                   // enable reception (typically after continuous transmission)
+void irRxDisable();                  // disable reception (even between frames of continuous transmission)
 
 #endif  // IR_RX_H

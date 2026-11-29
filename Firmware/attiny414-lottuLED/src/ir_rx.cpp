@@ -3,109 +3,118 @@
 #include "ir_protocol.h"
 #include "ir_rx.h"
 
-// Prijimaci cast: TSOP38438 na PA2 (PIN_PA2).
+// Receiver part: TSOP38438 on PA2 (PIN_PA2).
 //
-// TSOP drzi vstup LOW, dokud prijima carrier; bez carrieru je vstup HIGH.
-// Kazda uroven na PA2 je presne jeden prvek vysilaciho pole: sudy index
-// (burst carrieru) pada na uroven LOW, lichy index (pauza) na urovni HIGH.
-// Ticho pred prvni burstem do pole nepatri, slouzi jen jako synchronizace
-// zacatku snimku:
+// The TSOP holds its input LOW while it receives the carrier; without a
+// carrier the input is HIGH. Each level on PA2 corresponds to exactly one
+// element of the transmitted array: even index (carrier burst) lands on a
+// LOW level, odd index (pause) on a HIGH level. The silence before the
+// first burst does not belong to the array, it only serves to synchronize
+// the beginning of a frame:
 //
-//   pole:   ... | burst | pauza | burst | pauza | burst | ...
+//   array: ... | burst | pause | burst | pause | burst | ...
 //   PA2:  HIGH   LOW     HIGH    LOW     HIGH    LOW     HIGH ...
-//   prvek: (sync)  0       1       2       3       4    (dale)
+//   element: (sync)  0       1       2       3       4    (onward)
 //
-// Preruseni je nastaveno na obe hrany; kazda hrana ukonci jednu uroven a
-// tim jeden prvek. Obsluhy jsou proto rozdelene podle urovne PA2, ktera
-// prave skonci ("low"/"high" = uroven na PA2, ne symbol protokolu):
-//   skoncila pauza (PA2 HIGH -> LOW)  -> rxOnGapEnd(dur)
-//   skoncil burst  (PA2 LOW -> HIGH)  -> rxOnBurstEnd(dur)
+// The interrupt is triggered on both edges; each edge ends one level and
+// thus one element. The handlers are therefore split according to the
+// level of PA2 that just ended ("low"/"high" = the level on PA2, not the
+// protocol symbol):
+//   a pause ended (PA2 HIGH -> LOW)  -> rxOnGapEnd(dur)
+//   a burst ended  (PA2 LOW -> HIGH) -> rxOnBurstEnd(dur)
 //
-// Dekoder nezna zadna pevne zadana okna; index rxIndex rika, ktery prvek
-// snimku prave prijima, a overuje jeho delku primo proti datum vysilace:
-//   rxIndex < PREAMBLE_LEN       : shoda s PREAMBLE[rxIndex] (preambule)
-//   lichy rxIndex (pauza)        : shoda s GAP_BIT (mezi bity kodu)
-//   sudy rxIndex >= PREAMBLE_LEN : klasifikace PULSE_S = bit 0 / PULSE_L = bit 1
-// vse v toleranci RX_TOL_PCT. Po prijeti CODE_BITS bitu ISR nastavi
-// rxCodeReady; kod se vyzvedne z hlavni smycky pres irRxGetCommand(), takze
-// v obsluze muze bezet delay() a dalsi dlouhe operace. Koncova pauza
-// GAP_END na konci snimku se neoveruje - pokryva ji synchronizace pred
-// dalsim snimkem (pro citelny protokol musi byt GAP_END delsi nez vsechny
-// pauzy uvnitr snimku).
+// The decoder knows no fixed windows. The index rxIndex tells which
+// element of the frame is being received and it checks its length directly
+// against the transmitter's data:
+//   rxIndex < PREAMBLE_LEN       : match with PREAMBLE[rxIndex] (preamble)
+//   odd rxIndex (pause)          : match with GAP_BIT (gap between code bits)
+//   even rxIndex >= PREAMBLE_LEN : classification PULSE_S = bit 0 / PULSE_L = bit 1
+// all within the RX_TOL_PCT tolerance. After receiving CODE_BITS bits the
+// ISR sets rxCodeReady; the code is picked up by the main loop via
+// irRxGetCommand(), so delay() and other long operations can run in the
+// handler. The final GAP_END pause at the end of a frame is not checked -
+// it is covered by the synchronization before the next frame (for a sane
+// protocol GAP_END must be longer than all pauses inside a frame).
 
-#define IR_RX_PIN   PIN_PA2   // vstup TSOP (konstanta z Pins_Arduino.h)
-#define RX_TOL_PCT 30         // povolena odchylka delek (+/- % jmenovate delky)
-// Pase s RX_TOL_PCT = 30: pasy PULSE_S (210..390) a PULSE_L (420..780) jsou
-// disjunktni, hranice bitu je presne mezi nimi.
+#define IR_RX_PIN   PIN_PA2   // TSOP input (constant from Pins_Arduino.h)
+#define RX_TOL_PCT 30         // allowed length deviation (+/- % of the nominal)
+// Consistent with RX_TOL_PCT = 30: the PULSE_S (210..390) and PULSE_L
+// (420..780) bands are disjoint, the bit boundary lies exactly between
+// them.
 
-#define RX_IDLE FRAME_LEN // rxIndex == RX_IDLE: mimo snimek, cekame na novy
-#define RX_FIRST 0        // rxIndex == RX_FIRST: dalsi hrana skonci prvnim burstem
+#define RX_IDLE FRAME_LEN // rxIndex == RX_IDLE: outside a frame, waiting for a new one
+#define RX_FIRST 0        // rxIndex == RX_FIRST: the next edge ends the first burst
 
-// Jeden prvek snimku = jedna uroven na PA2. rxIndex ma stejny vyznam jako
-// index vysilaciho pole a rika, ktery prvek prave prijimame.
+// One frame element = one level on PA2. rxIndex has the same meaning as
+// the index of the transmitted array: it tells which frame element we are
+// currently receiving.
 static volatile uint8_t  rxIndex      = RX_IDLE;
-static volatile uint8_t  rxBits       = 0;   // prijaty kod, posouvany MSB first
+static volatile uint8_t  rxBits       = 0;   // received code, shifted MSB first
 static volatile uint8_t  rxCode       = 0;
 static volatile uint8_t  rxCodeReady  = 0;
-static volatile uint8_t  rxMuted      = 1;   // 1 = preruseni od TSOP ignorujeme
+static volatile uint8_t  rxMuted      = 1;   // 1 = interrupts from the TSOP are ignored
 static volatile uint32_t rxLastEdgeUs = 0;
-static volatile uint16_t rxSyncGapUs  = 0;   // pauza potrebna pred zacatkem snimku
+static volatile uint16_t rxSyncGapUs  = 0;   // pause required before the start of a frame
 
-// Vnitrni ovladani prijmu: tx i rx je pouzivaji; zapnuti vzdy resetuje
-// dekoder, vypnuti zahodi probihajici snimek (detaily u definic dole).
+// Internal reception control: tx and rx use it; enabling always resets the
+// decoder, disabling discards the frame in progress (details at the
+// definitions below).
 static void rxEnable();
 static void rxDisable();
 
-// Bitmaska PA2 v portu A (PORT_INT2_bm), pro ISR a cteni urovne z VPORTA.
-// Pocitana z konstanty PIN_PA2, takze zmena pinu se tady projevi sama.
+// Bitmask of PA2 in port A (PORT_INT2_bm), for the ISR and for reading the
+// level from VPORTA. Computed from the IR_RX_PIN constant, so a pin change
+// propagates here automatically.
 #define IR_RX_bm  digitalPinToBitMask(IR_RX_PIN)
 
-// Z nejvetsi pauzy uvnitr snimku (pauzy z PREAMBLE a GAP_BIT mezi bity) a
-// koncove pauzy GAP_END vypocita prahovou pauzu pro synchronizaci zacatku
-// snimku (pul cesty mezi nimi). Volano z irRxInit().
+// From the largest pause inside a frame (the PREAMBLE pauses and the GAP_BIT
+// gaps between code bits) and from the final GAP_END pause it computes the
+// threshold pause for synchronizing the frame start (halfway between the
+// two). Called from irRxInit().
 static void rxComputeSyncGap() {
-  uint16_t innerMax = GAP_BIT;               // pauza mezi bity kodu
+  uint16_t innerMax = GAP_BIT;               // gap between code bits
   for (uint8_t i = 1; i < PREAMBLE_LEN; i += 2) {
     if (PREAMBLE[i] > innerMax) innerMax = PREAMBLE[i];
   }
   rxSyncGapUs = ((uint32_t)innerMax + GAP_END) / 2;
 }
 
-// Pravda, kdyz merena delka odpovida jmenovatelne delce v toleranci RX_TOL_PCT.
+// True when the measured length matches the nominal length within the
+// RX_TOL_PCT tolerance.
 static bool rxWithinTol(uint32_t dur, uint16_t nominal) {
   uint32_t tol = ((uint32_t)nominal * RX_TOL_PCT) / 100;
   return dur + tol >= nominal && dur <= nominal + tol;
 }
 
-// Skoncila pauza (PA2 HIGH -> LOW; dur je delka te pauzy). Prvni pauza v
-// tichu oznaci zacatek snimku, kazda dalsi pauza overi delku odpovidajiciho
-// licheho prvku pole.
+// A pause ended (PA2 HIGH -> LOW; dur is the pause length). The first
+// pause in silence marks the frame start, every further pause verifies the
+// length of the corresponding odd element of the array.
 static void rxOnGapEnd(uint32_t dur) {
   if (rxIndex == RX_IDLE) {
-    if (dur >= rxSyncGapUs) {                // dlouhe ticho -> zacatek snimku
+    if (dur >= rxSyncGapUs) {                // long silence -> frame start
       rxBits  = 0;
-      rxIndex = RX_FIRST;                    // dalsi hrana overi prvni burst
+      rxIndex = RX_FIRST;                    // the next edge verifies the first burst
     }
     return;
   }
   uint16_t expect = (rxIndex < PREAMBLE_LEN) ? PREAMBLE[rxIndex] : GAP_BIT;
   if (rxWithinTol(dur, expect)) {
     rxIndex++;
-  } else {                                   // necekana delka -> zahodit
+  } else {                                   // unexpected length -> discard
     rxIndex = RX_IDLE;
   }
 }
 
-// Skoncil burst (PA2 LOW -> HIGH; dur je delka burstu). Preambulove bursty
-// overi proti PREAMBLE, potud uz jsou to data bity: kratsi PULSE_S = 0,
-// delsi PULSE_L = 1.
+// A burst ended (PA2 LOW -> HIGH; dur is the burst length). The preamble
+// bursts are verified against PREAMBLE, from then on these are data bits:
+// the shorter PULSE_S = 0, the longer PULSE_L = 1.
 static void rxOnBurstEnd(uint32_t dur) {
   if (rxIndex == RX_IDLE) return;
 
-  if (rxIndex < PREAMBLE_LEN) {              // jeste preambule
+  if (rxIndex < PREAMBLE_LEN) {              // still the preamble
     if (rxWithinTol(dur, PREAMBLE[rxIndex])) {
       rxIndex++;
-    } else {                                 // necekana delka -> zahodit
+    } else {                                 // unexpected length -> discard
       rxIndex = RX_IDLE;
     }
     return;
@@ -113,32 +122,33 @@ static void rxOnBurstEnd(uint32_t dur) {
 
   bool isOne = rxWithinTol(dur, PULSE_L);
   if (!isOne && !rxWithinTol(dur, PULSE_S)) {
-    rxIndex = RX_IDLE;                       // echo TSOP / ruseni, zahodit
+    rxIndex = RX_IDLE;                       // TSOP echo / disturbance, discard
     return;
   }
   rxBits = (rxBits << 1) | (isOne ? 1 : 0);
-  if ((rxIndex - PREAMBLE_LEN) / 2 + 1 == CODE_BITS) {  // kod kompletni
+  if ((rxIndex - PREAMBLE_LEN) / 2 + 1 == CODE_BITS) {  // code complete
     rxCode      = rxBits;
     rxCodeReady = 1;
-    rxIndex     = RX_IDLE; // pauza za kodem se slouci s tichem pred dalsim snimkem
+    rxIndex     = RX_IDLE; // the pause behind the code merges with the silence before the next frame
     return;
   }
-  rxIndex++;                                 // dalsi prvek (pauza mezi bity)
+  rxIndex++;                                 // next element (gap between bits)
 }
 
-// Zapnuti prijmu: reset dekoderu (rxIndex = RX_IDLE, rxLastEdgeUs = aktualni
-// cas), takze se nezpracuje nic, co "prijelo" behem vypnuteho prijmu.
+// Enabling reception: reset the decoder (rxIndex = RX_IDLE, rxLastEdgeUs =
+// current time), so nothing that "arrived" during the disabled reception
+// gets processed.
 static void rxEnable() {
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
     rxLastEdgeUs = micros();
-    rxIndex = RX_IDLE;         // po tichu od vlastniho vysilani cekame
-    rxMuted = 0;               // na novou sync pauzu od dalsiho vysilace
+    rxIndex = RX_IDLE;         // after the silence of our own transmission we wait
+    rxMuted = 0;               // for a new sync gap from the next transmitter
   }
 }
 
-// Vypnuti prijmu: ISR od TSOP se vraci hned po uklizeni flagu, zadna hrana
-// se nezpracovava. Probihajici snimek se zahodi - rxLastEdgeUs prestava
-// odpovidat realnemu casu.
+// Disabling reception: the TSOP ISR returns right after clearing the flag,
+// no edge is processed. The frame in progress is discarded - rxLastEdgeUs
+// stops matching the real time.
 static void rxDisable() {
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
     rxMuted = 1;
@@ -146,72 +156,75 @@ static void rxDisable() {
   }
 }
 
-// Prijem behem vlastniho vysilani vzdy vypnuty (vola modul ir_tx, viz
-// transmitPulses()). Vypnuti trva az do volani irRxEnable(), takze pri
-// kontinualnim vysilani (morse) zustava prijem vypnuty i mezi snimky a
-// modul neprijma vlastni snimky ani snimky protijednicky.
+// Receiving during our own transmission is always disabled (called by the
+// ir_tx module, see transmitPulses()). The disabling lasts until the call
+// of irRxEnable(), so during continuous transmission (morse) the reception
+// stays disabled between the frames too and the module does not receive
+// its own frames nor the frames of the counterpart.
 void irRxDisable() {
   rxDisable();
 }
 
-// Zapnuti prijmu az na vyzadu - po kontinualnim vysilani, jinak by modul
-// neprijmal vlastni vysilani ani signal protijednicky.
+// Re-enable on demand - after continuous transmission, otherwise the module
+// would not receive its own transmission nor the counterpart signal.
 void irRxEnable() {
   rxEnable();
 }
 
-// Klid na vstupu TSOP: uplynu jiz aspon `us` us od posledni hrany A line
-// vstupu TSOP je v idle HIGH (cteno primo z VPORTA, analogie ledWrite -
-// obalka digitalRead tak vypadava z image). Podminka urovne zaridi, ze
-// (1) signal tahnouci vstup do LOW se nikdy nepocte jako klid a (2)
-// cerstve zapnuty prijem nezflikne - rxEnable() si osadi synteticky bod
-// "posledni hrany" (boot / konec vlastniho vysilani), podle ktereho by
-// cisty vzduch prvni GAP_END us vypadal jako prave skonceny signal
-// (DETECTOR po startu z EEPROM tim problikl vsemi LED a zhasl).
+// Idle on the TSOP input: at least `us` us have passed since the last edge
+// AND the input of the TSOP is in the idle HIGH state (read directly from
+// VPORTA, an analogue of ledWrite - the digitalRead wrapper would break
+// out of the image). The level condition ensures that (1) a signal pulling
+// the input LOW is never counted as idle and (2) a freshly enabled
+// reception cannot flicker - rxEnable() plants a synthetic "last edge"
+// timestamp (boot / end of own transmission), by which a clean-air first
+// GAP_END would otherwise look like a signal just ended (the DETECTOR
+// blipped all LEDs at startup from EEPROM and went dark).
 bool irRxQuiet(uint32_t us) {
   uint32_t edge;
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { edge = rxLastEdgeUs; }
   return (VPORTA.IN & IR_RX_bm) != 0 && (uint32_t)(micros() - edge) >= us;
 }
 
-// Preruseni od TSOP (PA2, obe hrany). micros() v ISR muze pri prekryvci
-// s pretekanim sveho casovace zkratit mereni o ~1 ms, tolerancemi dekoderu
-// to pokryva.
+// Interrupt from the TSOP (PA2, both edges). micros() in the ISR may be
+// shortened by ~1 ms when overlapping with its own timer overflow, the
+// decoder tolerances cover that.
 ISR(PORTA_PORT_vect) {
   if (PORTA.INTFLAGS & IR_RX_bm) {
-    PORTA.INTFLAGS = IR_RX_bm;               // flag se maze zapisem 1
-    if (rxMuted) {                           // vlastni vysilani: hned ven,
-      return;                                // nic se nemeri ani nede koduje
+    PORTA.INTFLAGS = IR_RX_bm;               // the flag clears by writing 1
+    if (rxMuted) {                           // own transmission: right out,
+      return;                                // nothing is measured or decoded
     }
     uint32_t now = micros();
-    uint32_t dur = now - rxLastEdgeUs;         // delka urovni, ktera prave skonci
+    uint32_t dur = now - rxLastEdgeUs;         // length of the level that just ended
     rxLastEdgeUs = now;
-    // VPORTA.IN cteme az PO hrane: vidime uroven, ktera hrana prave SPUSTILA,
-    // ne tu, kterou ukoncila. PA2 je v klidu HIGH (TSOP bez carrieru), burst
-    // ji stahne do LOW -> padajici hrana ukoncila pauzu (rxOnGapEnd) a
-    // vystupajici hrana ukoncila burst (rxOnBurstEnd).
-    bool falling = !(VPORTA.IN & IR_RX_bm);    // po hrane LOW = padajici hrana
+    // We read VPORTA.IN only AFTER the edge: we see the level that the
+    // edge just STARTED, not the one it ended. PA2 is HIGH when idle (TSOP
+    // without carrier), a burst pulls it LOW -> the falling edge ended a
+    // pause (rxOnGapEnd) and the rising edge ended a burst (rxOnBurstEnd).
+    bool falling = !(VPORTA.IN & IR_RX_bm);    // after the edge LOW = falling edge
     if (falling) {
-      rxOnGapEnd(dur);                         // HIGH konci -> skoncila pauza
+      rxOnGapEnd(dur);                         // HIGH ended -> a pause ended
     } else {
-      rxOnBurstEnd(dur);                       // LOW konci -> skoncil burst
+      rxOnBurstEnd(dur);                       // LOW ended -> a burst ended
     }
   }
 }
 
 void irRxInit() {
-  PORTA.DIRCLR = IR_RX_bm;                  // input (nahrada pinMode, analogie
-                                            // ir_tx PORTA registrum)
-  // Preruseni na obe hrany; PIN2CTRL adresovano pres konstantu pinu.
+  PORTA.DIRCLR = IR_RX_bm;                  // input (replacement for pinMode, analogue
+                                            // of the ir_tx PORT registers)
+  // Interrupt on both edges; PIN2CTRL addressed via the pin constant.
   *(getPINnCTRLregister(digitalPinToPortStruct(IR_RX_PIN),
                         digitalPinToBitPosition(IR_RX_PIN))) =
     PORT_ISC_BOTHEDGES_gc;
-  rxComputeSyncGap();  // synchronizacni pauza vypoctena z pole PREAMBLE
-  irRxEnable();        // prijem od startu zapnuty
+  rxComputeSyncGap();  // the synchronization gap computed from the PREAMBLE array
+  irRxEnable();        // reception enabled from the start
 }
 
-// Vyzvedne kod hotoveho snimku (z ISR veme jen priznak, at se v obsluze
-// muze bezet delay()). Vraci true, kdyz od minula prisel kompletni snimek.
+// Picks up the code of a complete frame (takes only the flag from the ISR,
+// so delay() and other long operations can run in the handler). Returns
+// true when a complete frame arrived since the last call.
 bool irRxGetCommand(uint8_t* code) {
   uint8_t c;
   uint8_t ready;

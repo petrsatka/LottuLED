@@ -1,34 +1,33 @@
-// Obecna obsluha tlacitek: interni pullup, preruseni na obe hrany a
-// debouncing odhadem (bez casovace). Tlacitka jsou exkluzivni - dokud je
-// nektere ve stavu stisknuto, na ostatni tlacitka se nereaguje vubec.
+// General button handling: internal pullup, interrupt on both edges and
+// heuristic debouncing (no timer). Buttons are exclusive - while any button
+// is in the pressed state, the other buttons are ignored entirely.
 #ifndef BUTTONS_H
 #define BUTTONS_H
 
 #include <Arduino.h>
 
 #ifndef BTN_DEBOUNCE_MS
-#define BTN_DEBOUNCE_MS 65  // kratke stisky a zakmity kratsi se sliji dohromady
+#define BTN_DEBOUNCE_MS 65  // short presses and bounces below this merge together
 #endif
 
-// Jedno tlacitko: callback se vola z hlavni smycky (pres buttonPoll()) po
-// ustalenem novem stavu. true = stisknuto, false = pusteno.
+// One button: the callback is called from the main loop (via buttonPoll())
+// after a new settled state. true = pressed, false = released.
 typedef void (*buttonCallback_t)(bool pressed);
 
-// Zalozi tlacitko na pinu (napr. PIN_PB3) a povoli preruseni na obe hrany.
+// Set up a button on a pin (e.g. PIN_PB3) and enable the both-edge interrupt.
 void buttonInit(uint8_t arduinoPin, buttonCallback_t callback);
 
-// Prubezne vyhodnoceni tlacitek - volej z hlavni smycky (loop()).
-// Callbacky se vyvolavaji po zmene ustaleneho stavu, jen z hlavni smycky,
-// takze v nich muze bezet delay() a dalsi dlouhe operace.
+// Continuous button evaluation - call from the main loop (loop()).
+// Callbacks are invoked after a settled state change, from the main loop,
+// so delay() and other long operations may run inside them.
 void buttonPoll();
 
-// Globalni vypinac vsech tlacitek - pro akce, behem kterych se na
-// tlacitka nema reagovat vubec. buttonDisable() okamzite zahodi
-// nevyhodnocene hrany, dalsi hrany az do buttonEnable() se ignoruji a
-// zadny callback se nespusti. buttonEnable() obnovi funkcnost a
-// synchronizuje evidovany stav s aktualnimi urovnemi pinu (bez
-// callbacku), takze cele interakce, ktere probehly mezi disable a
-// enable, se ignoruji.
+// Global kill switch for all buttons - for actions during which buttons
+// must not be processed at all. buttonDisable() discards all unevaluated
+// edges immediately, further edges are ignored until buttonEnable() and no
+// callback fires. buttonEnable() restores function and synchronizes the
+// tracked state with the current pin levels (without callbacks), so whole
+// interactions that happened between disable and enable are ignored.
 void buttonDisable();
 void buttonEnable();
 
