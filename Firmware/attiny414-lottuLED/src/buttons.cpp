@@ -9,8 +9,9 @@
 //  - kazda hrana na pinu ulozi cas do b->lastEdgeUs,
 //  - ISR jen oznaci b->pending = true (cekame na ustaleni stavu),
 //  - hlavni smycka prubezne vola buttonPoll(); kdyz je od posledni hrany
-//    klid (BTN_DEBOUNCE_MS), vyhodnoti uroven pinu a pusti callback, pokud se
-//    stav zmenil.
+//    klid (BTN_DEBOUNCE_MS pro stisk, BTN_DEBOUNCE_RELEASE_MS pro
+//    uvolneni - asymetrii viz buttons.h), vyhodnoti uroven pinu a pusti
+//    callback, pokud se stav zmenil.
 // Zakmity tim generuji dalsi a dalsi hrany, takze klid se restartuje az do
 // ustaleni - netreba zadny timer ani prepinani ISC u PINCTRL.
 // Callbacky se vypusti v hlavni smycke (pres buttonPoll()), takze v nich
@@ -74,7 +75,15 @@ void buttonPoll() {
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
       quietUs = now - b->lastEdgeUs;
     }
-    if (quietUs < BTN_DEBOUNCE_MS * 1000ul) continue;  // jeste zakmit
+    // Asymetricky debouncing: doba klidu potrebna k usateleni zavisi na
+    // urovni, kterou prave uzaverame. Stisk (urovne LOW) dostacuje 65 ms,
+    // uvolneni (urovne HIGH, aktivni v pullupu) az 100 ms - kratke
+    // otevreni kontaktu pri drzeni tim nespusti callback "pusteno" a
+    // nasledny dosah kontaktu pak nedava druhy stisk (viz buttons.h).
+    uint32_t needUs = (uint32_t)((VPORTB.IN & b->pinMask)
+                       ? BTN_DEBOUNCE_RELEASE_MS
+                       : BTN_DEBOUNCE_MS) * 1000ul;
+    if (quietUs < needUs) continue;  // jeste zakmit
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
       b->pending = false;             // klid dostatecny, stav je ustaleny
     }
