@@ -10,14 +10,6 @@
 #define BTN_DEBOUNCE_MS 65  // kratke stisky a zakmity kratsi se sliji dohromady
 #endif
 
-// Asymetrie ustaleni: uvolneni se musi udrzet dele nez stisk. Kontakty maji
-// ve stisknutem stavu tendenci krace reagovat na uvolneni tlaku; kratsi
-// otevreni kontaktnho mezery nesmi prohodit vydany stav na "pusteno", jinak
-// by opetovny dosah daval druhy stisk (dvojita akce).
-#ifndef BTN_DEBOUNCE_RELEASE_MS
-#define BTN_DEBOUNCE_RELEASE_MS 100  // usateleni uvolneneho stavu
-#endif
-
 // Jedno tlacitko: callback se vola z hlavni smycky (pres buttonPoll()) po
 // ustalenem novem stavu. true = stisknuto, false = pusteno.
 typedef void (*buttonCallback_t)(bool pressed);

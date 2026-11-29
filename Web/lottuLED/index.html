@@ -418,6 +418,8 @@ footer { margin-top: 1rem; text-align: center; font: .85rem var(--mono); color: 
   section::before, section::after, .toc, .back { display: none; }
   h1 { color: #000; background: none; }
 }
+    .sw { display: inline-block; width: 0.85em; height: 0.85em; border-radius: 0.2em;
+          vertical-align: -0.08em; margin: 0 0.08em; border: 1px solid rgba(255,255,255,0.25); }
 </style>
 </head>
 <body>
@@ -568,6 +570,15 @@ footer { margin-top: 1rem; text-align: center; font: .85rem var(--mono); color: 
        ti může stát, že se hrotem dotkneš druhého vývodu. To je lepší, když se tak
        stane ve chvíli, kdy kolem druhého vývodu ještě není cín. Snížíš tak riziko,
        že se plošky vzájemně propojí. Pokud se to přesto stane, odsaj cín odsávačkou.</p>
+    <div class="note">
+      <p><strong>Q1 vs. RCV1 — nedají se zaměnit, pokud víš, co hledáš.</strong>
+         Tranzistor BC337: malé tělíčko ve tvaru půlkruhu (jedna strana rovná),
+         na rovné straně potisknuté „BC337". Přijímač TSOP38438: větší obdélníkové
+         tělíčko, z přední strany z něj vyčnívá čočková houbulka (ta směřuje
+         z desky ven, přijímá zepředu), top potisk „TSOP38…". Nejistý? Pájej je
+         vždy po jedné a před pájením si přečti potisk na těle součástky, ne
+         velikost.</p>
+    </div>
     <h3>LED</h3>
     <p>Tady je to trochu oříšek. Ideální by bylo zafixovat LED před pájením na své
        místo, například lepicí páskou, a připájet je na první dobrou. To se ale nevždy
@@ -604,6 +615,25 @@ footer { margin-top: 1rem; text-align: center; font: .85rem var(--mono); color: 
       <li>Vypínač</li>
       <li>Držák baterií — je umístěný z druhé strany ;-)</li>
     </ol>
+    <div class="note">
+      <p>Strana osazení: <strong>všechny součástky kromě držáku baterií se osazují
+         ze stejné strany desky jako mikrokontrolér</strong>. Držák baterií (BT1)
+         patří na druhou stranu.</p>
+    </div>
+    <h3>Barevné značení rezistorů</h3>
+    <p>Čtení čtyřpruhového kódu: 1. pruh = první cifra, 2. pruh = druhá cifra,
+       3. pruh = násobitel (počet nul), 4. zlatý pruh = tolerance ±5 %.</p>
+    <table>
+      <tr><th>Rezistory</th><th>Hodnota</th><th>Barevný kód</th></tr>
+      <tr><td class="ref">R1–R6</td><td class="desc">220 Ω</td>
+          <td class="desc"><span class="sw" style="background:#d32f2f"></span><span class="sw" style="background:#d32f2f"></span><span class="sw" style="background:#8b4513"></span><span class="sw" style="background:#d4af37"></span> červená–červená–hnědá + zlatá</td></tr>
+      <tr><td class="ref">R7</td><td class="desc">27 Ω <em>(větší tělo, 0,5 W)</em></td>
+          <td class="desc"><span class="sw" style="background:#d32f2f"></span><span class="sw" style="background:#8e24aa"></span><span class="sw" style="background:#262626"></span><span class="sw" style="background:#d4af37"></span> červená–fialová–černá + zlatá</td></tr>
+      <tr><td class="ref">R8</td><td class="desc">560 Ω</td>
+          <td class="desc"><span class="sw" style="background:#2e7d32"></span><span class="sw" style="background:#1565c0"></span><span class="sw" style="background:#8b4513"></span><span class="sw" style="background:#d4af37"></span> zelená–modrá–hnědá + zlatá</td></tr>
+      <tr><td class="ref">R9</td><td class="desc">100 Ω</td>
+          <td class="desc"><span class="sw" style="background:#8b4513"></span><span class="sw" style="background:#262626"></span><span class="sw" style="background:#8b4513"></span><span class="sw" style="background:#d4af37"></span> hnědá–černá–hnědá + zlatá</td></tr>
+    </table>
     </section>
 
     <section id="oziveni">

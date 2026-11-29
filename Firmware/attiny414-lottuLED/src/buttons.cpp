@@ -9,9 +9,8 @@
 //  - kazda hrana na pinu ulozi cas do b->lastEdgeUs,
 //  - ISR jen oznaci b->pending = true (cekame na ustaleni stavu),
 //  - hlavni smycka prubezne vola buttonPoll(); kdyz je od posledni hrany
-//    klid (BTN_DEBOUNCE_MS pro stisk, BTN_DEBOUNCE_RELEASE_MS pro
-//    uvolneni - asymetrii viz buttons.h), vyhodnoti uroven pinu a pusti
-//    callback, pokud se stav zmenil.
+//    klid (BTN_DEBOUNCE_MS), vyhodnoti uroven pinu a pusti callback, pokud
+//    se stav zmenil.
 // Zakmity tim generuji dalsi a dalsi hrany, takze klid se restartuje az do
 // ustaleni - netreba zadny timer ani prepinani ISC u PINCTRL.
 // Callbacky se vypusti v hlavni smycke (pres buttonPoll()), takze v nich
@@ -67,26 +66,31 @@ void buttonPoll() {
     for (uint8_t i = 0; i < btnCount; i++) btn[i].pending = false;
     return;
   }
-  uint32_t now = micros();
   for (uint8_t i = 0; i < btnCount; i++) {
     button_t* b = &btn[i];
     if (!b->pending) continue;
-    uint32_t quietUs;
+    uint32_t edgeUs, quietUs;
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
-      quietUs = now - b->lastEdgeUs;
+      // micros() cteme ve stejnem atomickem bloku jako lastEdgeUs: dosla-li
+      // hrana mezi vzorkem casu a ctenim posledni hrany, byl by rozdil
+      // podteknut (lastEdgeUs > vzorek casu), quietUs by napodobil obrovskou
+      // vzdalenost a callback by ustrelil spatne predcasne (zmatene
+      // chovani, dvojite akce pri zakmitech).
+      edgeUs  = b->lastEdgeUs;
+      quietUs = micros() - edgeUs;
     }
-    // Asymetricky debouncing: doba klidu potrebna k usateleni zavisi na
-    // urovni, kterou prave uzaverame. Stisk (urovne LOW) dostacuje 65 ms,
-    // uvolneni (urovne HIGH, aktivni v pullupu) az 100 ms - kratke
-    // otevreni kontaktu pri drzeni tim nespusti callback "pusteno" a
-    // nasledny dosah kontaktu pak nedava druhy stisk (viz buttons.h).
-    uint32_t needUs = (uint32_t)((VPORTB.IN & b->pinMask)
-                       ? BTN_DEBOUNCE_RELEASE_MS
-                       : BTN_DEBOUNCE_MS) * 1000ul;
-    if (quietUs < needUs) continue;  // jeste zakmit
+    if (quietUs < BTN_DEBOUNCE_MS * 1000ul) continue;  // jeste zakmit
+    // Usetreni provedeme jen tehdy, jestlize behem vyhodnoceni nedorazila
+    // zadna nova hrana (ISR oznacuje pending a posouva lastEdgeUs): jinak
+    // by se callback ustrelil na klidu patricim uz nove situaci.
+    bool settled = false;
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
-      b->pending = false;             // klid dostatecny, stav je ustaleny
+      if (b->lastEdgeUs == edgeUs) {
+        b->pending = false;
+        settled = true;
+      }
     }
+    if (!settled) continue;
     // Tlacitka jsou aktivni v LOW (interni pullup): stisk = uroven LOW.
     bool pressed = !(VPORTB.IN & b->pinMask); // uroven klidoveho stavu
     if (pressed != b->level) {        // jen pri skutecne zmene stavu
