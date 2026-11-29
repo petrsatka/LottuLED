@@ -83,16 +83,15 @@ static void doMorseModeAction(bool pressed) {
 }
 
 // Number of frames in a one-shot action burst (sent by doBurstAction).
-// The LIGHT code receiver counts on it too: after the action it waits a
-// safe pause so remaining burst frames are not caught (see
-// doLightRxAction).
+// The LIGHT code receiver keeps RX disabled for the whole turn animation
+// (see doLightRxAction), which drops the burst frames with a large margin
+// (~2 s of animation vs the ~85 ms burst duration).
 #define BURST_TX_COUNT 3
 
-// Upper bound of one frame duration (preamble + code + final gap):
-// ~28.4 ms, derived from the nominal protocol lengths (bits always
-// counted as PULSE_L).
-static const uint32_t BURST_FRAME_US =
-  (PREAMBLE_LEN / 2UL) * (PULSE_L + GAP_SECTION) + CODE_BITS * (PULSE_L + GAP_BIT) + GAP_END;
+// Step of the LIGHT receive animation: turning a single LED on (or off)
+// takes one step; 6 steps x 100 ms ~= 600 ms for one direction (turning on
+// and turning off each take an animation of this length).
+#define ANIM_STEP_MS 100UL
 
 // Sends the selected code three times in a row - one-shot action of a
 // mode (LIGHT, TIMER). The app disables RX before TX (ir_tx does not
@@ -179,32 +178,39 @@ static void doMorseRxAction() {
   buttonEnable();
 }
 
-// Receiving the LIGHT code from the peer: if not all 6 LEDs are lit,
-// light them all; if they are, turn them all off. The mode LED state is
-// not preserved - LEDs go dark until the next mode change or action.
-// Then wait a safe pause so remaining burst frames (see BURST_TX_COUNT)
-// do not trigger the action again, and only then restore RX and
-// buttons.
+// Receiving the LIGHT code from the peer: if not all 6 LEDs are lit, turn
+// them on with an animation, one LED at a time (from the first to the
+// last); if they are, turn them off the same way but in reverse order
+// (from the last lit LED back to the first). The mode LED state is not
+// preserved - LEDs go dark until the next mode change or action.
 //
-// RX is disabled for the whole action (peer frames are dropped), same as
-// buttons (see buttonDisable); outside this time all inputs stay
-// normally active in LIGHT mode. TX needs no guarding: the only
-// transmitter is the main loop, which this blocking callback stops
-// (morseActive cannot occur - LIGHT mode does not cause continuous TX,
-// and RX is disabled during MORSE reception).
+// RX stays disabled for the whole animation (~2 s), so not only the
+// remaining burst frames (see BURST_TX_COUNT) but any signal arriving
+// during the whole animation is dropped; buttons are disabled the same
+// way (see buttonDisable); outside this time all inputs stay normally
+// active in LIGHT mode. TX needs no guarding: the only transmitter is the
+// main loop, which this blocking callback stops (morseActive cannot
+// occur - LIGHT mode does not cause continuous TX, and RX is disabled
+// during MORSE reception).
 static void doLightRxAction() {
-  buttonDisable();                          // buttons off during the action
+  buttonDisable();                          // buttons off during the animation
   irRxDisable();                            // RX off, drop further frames
 
   bool allLit = true;                       // actual state read from pads
   for (uint8_t i = 0; i < MODE_LEDS_LEN && allLit; i++) {
     allLit = ledRead(i);
   }
-  showNumber(allLit ? 0 : MODE_LEDS_LEN);   // all lit -> off, otherwise all on
 
-  unsigned long endUs = micros() + (uint32_t)BURST_TX_COUNT * BURST_FRAME_US;
-  while ((int32_t)(endUs - micros()) > 0) {
-    delay(2);                               // waiting for further burst frames
+  if (allLit) {                             // all lit -> off, reverse order
+    for (int8_t n = MODE_LEDS_LEN - 1; n >= 0; n--) {
+      showNumber((uint8_t)n);
+      delay(ANIM_STEP_MS);                  // one LED per step, ~2 s in total
+    }
+  } else {                                  // otherwise on, accumulating
+    for (uint8_t n = 1; n <= MODE_LEDS_LEN; n++) {
+      showNumber(n);
+      delay(ANIM_STEP_MS);
+    }
   }
 
   irRxEnable();                             // restore RX and buttons
