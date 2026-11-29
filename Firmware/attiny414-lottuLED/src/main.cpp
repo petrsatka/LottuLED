@@ -212,16 +212,24 @@ static void doLightRxAction() {
 // the whole action RX and both buttons are disabled (same as in
 // doDiceAction) and nothing is sent. All 6 LEDs light at once; every
 // 5 s one LED goes dark (6, 5, 4, ... counting the ones still lit).
-// After the last LED goes off, all LEDs blink for 5 s as the closing
-// effect. Blocking run - the countdown finishes before it returns.
+// During its 5 s phase the currently active (last-lit) LED blinks with a
+// ~1 s period. After the last LED goes off, all LEDs blink for 5 s as the
+// closing effect. Blocking run - the countdown finishes before it returns.
 static void doTimerRxAction() {
   buttonDisable();
   irRxDisable();
 
   showNumber(MODE_LEDS_LEN);                // all 6 LEDs lit
   for (uint8_t i = MODE_LEDS_LEN; i > 0; i--) {
-    delay(5000UL);                          // one LED per 5 s
-    ledWrite(i - 1, false);                 // turn this one off
+    // The inner loop covers the 5 s phase of this LED: the currently
+    // active (last-lit) LED blinks with a ~1 s period (5 x 500 ms on +
+    // 5 x 500 ms off), and the phase ends with the LED dark for good.
+    for (uint8_t j = 0; j < 5; j++) {
+      ledWrite(i - 1, true);                // blink phase on
+      delay(500);
+      ledWrite(i - 1, false);               // blink phase off
+      delay(500);
+    }
   }
 
   for (uint8_t i = 0; i < 25; i++) {        // closing flash: 25 x 200 ms = 5 s
