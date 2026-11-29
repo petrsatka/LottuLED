@@ -30,16 +30,10 @@
 // back to mode 0 (no trust in the fresh-chip content is needed).
 #define MODE_EEPROM_ADDR 0
 
-// Boot settle time (ms): the TSOP38438 has a power-up transient (output
-// LOW / jitter while AGC settles, see the detector blip mystery), and
-// rxEnable() also seeds a synthetic last-edge stamp. DETECTOR therefore
-// starts counting signals only after DETECTOR_SETTLE_MS from boot.
-#define DETECTOR_SETTLE_MS 1000UL
-
 // Current mode (0..MODE_LEDS_LEN-1), changed by the PB3 button.
 static uint8_t mode = 0;
 
-static unsigned long lastModeChangeMs = 0;  // millis() of the last mode change
+static volatile uint32_t lastModeChangeUs = 0;  // micros() of the last mode change (DETECTOR settle gate)
 
 // DETECTOR: has the first signal already come in this mode? Until then
 // the detector leaves the LEDs alone (mode indication stays lit).
@@ -83,9 +77,6 @@ static void doMorseModeAction(bool pressed) {
 }
 
 // Number of frames in a one-shot action burst (sent by doBurstAction).
-// The LIGHT code receiver keeps RX disabled for the whole turn animation
-// (see doLightRxAction), which drops the burst frames with a large margin
-// (~2 s of animation vs the ~85 ms burst duration).
 #define BURST_TX_COUNT 3
 
 // Step of the LIGHT receive animation: turning a single LED on (or off)
@@ -184,7 +175,7 @@ static void doMorseRxAction() {
 // (from the last lit LED back to the first). The mode LED state is not
 // preserved - LEDs go dark until the next mode change or action.
 //
-// RX stays disabled for the whole animation (~2 s), so not only the
+// RX stays disabled for the whole animation (~600 ms), so not only the
 // remaining burst frames (see BURST_TX_COUNT) but any signal arriving
 // during the whole animation is dropped; buttons are disabled the same
 // way (see buttonDisable); outside this time all inputs stay normally
@@ -204,7 +195,7 @@ static void doLightRxAction() {
   if (allLit) {                             // all lit -> off, reverse order
     for (int8_t n = MODE_LEDS_LEN - 1; n >= 0; n--) {
       showNumber((uint8_t)n);
-      delay(ANIM_STEP_MS);                  // one LED per step, ~2 s in total
+      delay(ANIM_STEP_MS);                  // one LED per step, ~600 ms in total
     }
   } else {                                  // otherwise on, accumulating
     for (uint8_t n = 1; n <= MODE_LEDS_LEN; n++) {
@@ -428,7 +419,6 @@ static void onCodeReceived(uint8_t code) {
 // other buttons.
 static void onModeButton(bool pressed) {
   if (pressed) return;
-  lastModeChangeMs = millis();             // for the next action to know the time since the last mode change
   mode                   = (mode + 1) % MODE_LEDS_LEN;
   detectorSeen           = false;            // DETECTOR: waiting for first signal
   gamePwmActive          = false;            // leaving SHOOTER: pads to the loop
@@ -440,6 +430,12 @@ static void onModeButton(bool pressed) {
   } else {
     irRxEnable();
   }
+  // The mode-change timestamp is stamped only AFTER enabling the reception:
+  // the rxEnable() synthetic edge (rxLastEdgeUs) is then never newer, so a
+  // passing DETECTOR settle gate (micros() - lastModeChangeUs > GAP_END)
+  // guarantees that the same irRxQuiet(GAP_END) check inside
+  // doDetectorIndication() passes too.
+  lastModeChangeUs = micros();
 
   // Persist the last selected mode. EEPROM.put rewrites only bytes that
   // differ (update semantics), and a blocking ~ms write is fine here -
@@ -503,11 +499,13 @@ void setup() {
 
 void loop() {
   if (morseActive) irTxSend(CMD_MORSE);    // while the action button is held
-  // DETECTOR settle: receiver (re)enable stamps a synthetic last-edge time
-  // (rxEnable) and the TSOP may still jitter - ignore line activity for
-  // DETECTOR_SETTLE_MS after the last mode change. Unsigned subtraction is
-  // rollover-safe at the millis() wrap.
-  if (mode == 3 && millis() - lastModeChangeMs > DETECTOR_SETTLE_MS) doDetectorIndication();
+  // DETECTOR settle: enabling the reception (rxEnable) stamps a synthetic
+  // last edge, so the first evaluations see "not quiet" (the fake edge)
+  // and would blip all LEDs; evaluate the detector only once that edge has
+  // aged over GAP_END - the same condition irRxQuiet(GAP_END) inside
+  // doDetectorIndication() checks. Unsigned subtraction is rollover-safe
+  // at the micros() wrap.
+  if (mode == 3 && (micros() - lastModeChangeUs) > GAP_END) doDetectorIndication();
   if (mode == 5 && gameStarted) gamePoll(); // SHOOTER: running aim LED (spawns on the first press)
 
   uint8_t code;
