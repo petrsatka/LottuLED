@@ -41,3 +41,8 @@ fp-info-cache
 
 # Local project settings
 *.kicad_prl
+
+# Manufacturing outputs — always regenerate from sources, never commit
+KiCad/FabricationData/
+KiCad/*.zip
+*.constraints-backup-*
