@@ -54,6 +54,10 @@ Notes (all configured in `platformio.ini`):
 Open `KiCad/LottuLED.kicad_pro` in KiCad — or browse it interactively via the
 KiCanvas viewer section below.
 
+### 3D render
+
+![LottuLED board — 3D render of the top side](assets/3d-top.png)
+
 Generate manufacturing outputs locally from the sources, e.g.:
 
 ```sh
@@ -64,6 +68,13 @@ kicad-cli pcb export drill LottuLED.kicad_pcb -o FabricationData/
 
 (or use *Plot* in the KiCad PCB editor). The output directory
 `KiCad/FabricationData/` is git-ignored.
+
+Regenerate the `assets/` render when the board changes:
+
+```sh
+kicad-cli pcb render --output assets/3d-top.png --quality high --floor \
+  --perspective --rotate '-45,0,90' --background opaque KiCad/LottuLED.kicad_pcb
+```
 
 ## Schematic viewer
 
