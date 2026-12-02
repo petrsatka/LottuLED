@@ -51,15 +51,8 @@ Notes (all configured in `platformio.ini`):
 
 ## Hardware
 
-Open `KiCad/LottuLED.kicad_pro` in KiCad. The IR protocol pins are fixed in
-hardware:
-
-| Function | Pin |
-|---|---|
-| IR TX LED (38.2 kHz carrier) | PA3 |
-| IR receiver (TSOP38438) | PA2 |
-| Action button (active LOW) | PB3 |
-| Mode indicator LEDs ×6 | PA7, PA6, PA5, PA4, PA1, PB0 |
+Open `KiCad/LottuLED.kicad_pro` in KiCad — or browse it interactively via the
+KiCanvas viewer section below.
 
 Generate manufacturing outputs locally from the sources, e.g.:
 
