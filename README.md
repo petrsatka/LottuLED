@@ -7,6 +7,8 @@ set to the same mode.
 
 Full documentation in Czech (building, soldering, bring-up): **[satka.net/lottuLED](https://satka.net/lottuLED)**
 
+For AI assistants: [**AI-CONTEXT.md**](AI-CONTEXT.md) is a self-contained project briefing — paste it into any chat.
+
 ## Modes
 
 | Mode | Behaviour |
@@ -62,7 +64,7 @@ Generate manufacturing outputs locally from the sources, e.g.:
 
 ```sh
 cd KiCad
-kicad-cli pcb export gerbers LottuLED.kicad_pcb -o FabricationData/
+kicad-cli pcb export gerbers --layers F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts LottuLED.kicad_pcb -o FabricationData/
 kicad-cli pcb export drill LottuLED.kicad_pcb -o FabricationData/
 ```
 

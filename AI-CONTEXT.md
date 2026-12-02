@@ -35,12 +35,12 @@ within IR range that is set to the same mode.
 
 | # | Mode | Behaviour |
 |---|---|---|
-| 0 | 🎲 Dice | ACTION starts a shared random roll: all consoles in reach, same mode, show the same number 1–6 on the LEDs |
+| 0 | 🎲 Dice | ACTION starts a 3–9 s random roll shown on the LEDs; every DICE console in range (the sender included) rolls its **own** number locally — the numbers are not cross-unit synchronized |
 | 1 | 📡 Telegraph | Hold ACTION = continuous IR transmission (e.g. Morse, one transmitter at a time); receivers light **all** LEDs while the carrier is detected |
-| 2 | 💡 Light | ACTION toggles the LEDs on partner consoles in reach (same mode); received LIGHT code animates light on / off in 100 ms steps |
-| 3 | 🔎 Detector | No transmitter. All LEDs blink while **any** IR reception is detected (TV remotes, phone proximity sensors, robot dock stations…) |
-| 4 | ⏱️ Timer | ACTION sends code 3× → 30-second synchronized countdown on all consoles in range (same mode) |
-| 5 | 🎯 Game | Single player: a random target LED is lit dimly (25 % PWM duty), a "sight" LED sweeps between ends; hit the target with ACTION; the sweep speeds up by 5 ms per hit (250 ms → 40 ms floor) |
+| 2 | 💡 Light | ACTION sends a 3× LIGHT burst; partner consoles toggle their lights with a 100 ms/step animation |
+| 3 | 🔎 Detector | No own TX. All LEDs blink while **any** IR reception is detected (TV remotes, phone proximity sensors, robot dock stations…) |
+| 4 | ⏱️ Timer | ACTION sends code 3× → receivers run a 30 s countdown (one LED down every 5 s + 5 s closing flash); the sender itself does not count down |
+| 5 | 🎯 Game | Single player (RX muted the whole mode): a random target LED is lit dimly (25 % PWM duty), a "sight" LED sweeps between ends; hit the target with ACTION; miss = same target stays; the sweep speeds up by 5 ms per hit (250 ms → 40 ms floor) |
 
 Mode LED mapping: index 0..5 = LED1..LED6 (mode 0 = PA7, 1 = PA6, 2 = PA5,
 3 = PA4, 4 = PA1, 5 = PB0). Number n lights the first n LEDs.
@@ -57,6 +57,15 @@ Mode LED mapping: index 0..5 = LED1..LED6 (mode 0 = PA7, 1 = PA6, 2 = PA5,
   `PRG_VCC` (J1 pin 2) with the battery disconnected
 - Bulk decoupling: C1 100 nF (MCU), C3 10 µF electrolytic, C2 4.7 µF + R9 100 Ω
   RC filter dedicated to the IR receiver supply (TSOP needs clean VCC)
+- Capacitor types: **C2 and C3 are radial electrolytics — polarized.** The
+  white minus stripe on the can marks the − pin, which goes to `GND`
+  (netlist-verified: pin 1 = + to `VCC`/Vs, pin 2 = − to `GND`); reversed
+  polarity vents the can through the cross pressed on top. **C1 is a small
+  ceramic capacitor with a teardrop-shaped body — non-polarized, no
+  orientation worries** (the EAGLE-style footprint name says "disc", the
+  physical part looks like a drop).
+- Design status (rev 1.2): **ERC/DRC clean** (0 violations, 0 unconnected,
+  KiCad 10.0.8), board size **45 × 80 mm**
 
 ### MCU — U2 = ATtiny414 (SOIC-14)
 
@@ -100,9 +109,9 @@ to whole 26 µs carrier periods).
 | R7 | 27 Ω / 0.5 W | IR LED current limiting |
 | R8 | 560 Ω | Q1 base resistor |
 | R9 | 100 Ω | IR receiver supply filter |
-| C1 | 100 nF | MCU decoupling |
-| C2 | 4.7 µF | TSOP supply filter (with R9) |
-| C3 | 10 µF | Bulk electrolytic |
+| C1 | 100 nF | MCU decoupling (ceramic, teardrop-shaped body, non-polarized) |
+| C2 | 4.7 µF | TSOP supply filter (with R9) — radial electrolytic, − stripe to `GND` |
+| C3 | 10 µF | Bulk electrolytic — radial electrolytic, − stripe to `GND` |
 | J1 | 5-pin socket 2.54 | Programming/serial: 1 GND, 2 PRG_VCC, 3 UPDI, 4 GND, 5 TX |
 | S1 | SLW-121586-5A-D | Battery / PRG power selector |
 | SW1, SW2 | 6 mm push | ACTION, MODE buttons |
@@ -170,6 +179,39 @@ pio device monitor     # 115200 baud
 | `buttons.cpp/h` | Internal-pullup buttons, heuristic debounce (65 ms settle), exclusivity, global enable/disable |
 | `rng.cpp/h` | 16-bit xorshift RNG (shifts 7/9/8), dice() = 1..6, six() = LED index 0..5 without modulo |
 
+### Flash / RAM budget (measured 2026-12-02 on this exact state)
+
+- **Flash: 3948 / 4096 B (96.4 %)** — about 148 B headroom
+- **RAM: 89 / 256 B (34.8 %)**
+
+Any firmware modification must pay for its own bytes (LTO-friendly
+direct-register IO is already applied everywhere). If the image grows, find an
+equivalent saving first — typical past levers: direct-port LED write/read
+instead of digitalWrite (~158 B), single-write segment masks — and re-measure
+with `pio run -d Firmware/attiny414-lottuLED`.
+
+### Per-mode implementation notes (for code questions/mods)
+
+| Mode (idx) | ACTION press | On `CMD_*` reception | Key facts |
+|---|---|---|---|
+| 0 Dice | buttons + RX muted; sends 3× `CMD_DICE` then a **blocking local roll for 3–9 s** (rng reseeded from `micros()` at press, one random number drawn ~every 100 ms; the last number stays shown) | same local roll, nothing sent | numbers are per-console, not synchronized |
+| 1 Telegraph | while held: `irTxSend(CMD_MORSE)` every loop iteration; LEDs 1–4 lit via mask `0x72` (one register write); RX muted for own TX | all 6 LEDs lit while the carrier is present | one transmitter at a time; TX-end detected by the silence guard (~`GAP_END`) |
+| 2 Light | 3× `CMD_LIGHT` burst (RX muted during TX) | toggles the LEDs in 6 steps × 100 ms (on or off) | |
+| 3 Detector | none (TX + ACTION disabled in this mode) | all LEDs blink while any carrier is received | settle gate after a mode change = `GAP_END` (5.4 ms) + loop-level `irRxQuiet(GAP_END)` check |
+| 4 Timer | 3× `CMD_TIMER` burst — **the sender does not count down** | 30 s countdown: 6 × 5 s phases (active LED blinks with ~1 s period, one LED goes dark per phase) + 5 s all-LED closing flash; RX + buttons muted during the whole action | |
+| 5 Game | first press spawns the game, then hit/miss evaluation; RX muted the whole mode | — | target LED = 25 % duty PWM (tick generated via TCB0); aim sweep 250 → 40 ms, −5 ms per hit; rng reseeded at game start |
+
+Upload/debug wiring (serialupdi, Adafruit UPDI Friend or equivalent): UPDI →
+J1.3, GND → J1.1/J1.4; with **S1 = ON** the board self-powers from the
+batteries (the adapter only carries the signal). The UART TX pin (PB4, J1.5)
+is wired but currently unused in firmware — free for debug prints (115200).
+
+### Environment versions
+
+KiCad 10.0.8 (`kicad-cli`), PlatformIO Core 6.2.0, platform
+`atmelmegaavr` 1.10.0, framework `megatinycore` 2.6.11 (megaTinyCore),
+toolchain `atmelavr` 3.7.3.
+
 ### IR protocol (exact specification)
 
 A frame = identification preamble + 4-bit action code, MSB first.
@@ -226,24 +268,55 @@ GAP_END  = 5400 us  (after last bit — longer than any inner gap on purpose)
 
 Assembly (source: satka.net soldering guide + footprints):
 
-1. Solder in order low → tall: resistors, then diodes/LEDs (mind polarity:
-   indicator LED cathodes go to GND; D7 is horizontal, body protrudes over the
-   board edge as the IR window), then transistors, buttons, socket and the
-   battery holder. Clean the tip before each joint, use flux —
-   drag-soldering with paste/flux and isopropanol cleanup for the MCU.
-2. The MCU is a plain SOIC-14 with widened pads (`My.pretty` footprint
-   `SOIC-14_3.9x8.7mm_P1.27mm_manual_soldering`) — drag-solder + flux +
-   isopropanol, no hot air needed. The only fragile part.
-3. TSOP38438 in the vertical MINICAST-3Pin footprint: check the orientation
+1. Recommended order (satka.net): **MCU first** (the custom footprint has
+   deliberately elongated pads for manual work), then resistors, LEDs, IR LED,
+   TSOP, C1, Q1, remaining capacitors, buttons (last — they have snap-fit legs
+   and plenty of room), slide switch; **battery holder last and on the BACK
+   side** — everything else mounts on the same side as the MCU. Clean the tip
+   before every joint, use flux.
+2. **MCU orientation**: the ATtiny414 has a tiny **round dimple pressed into
+   the plastic at the pin-1 corner of the package**; the silkscreen prints a
+   matching **dot** at that corner. Mount it **dot on dot** (dimple over the
+   silk dot). Reversing it costs you hot air (and patience):
+   flux paste on the pads → lightly tin them → flux again → place the MCU →
+   press with tweezers and heat one leg → then drag-solder every leg outward
+   from the body with a little solder → de-bridge by pulling excess solder
+   away sideways with a clean tip → isopropanol.
+3. The two 3-leg parts — tell them apart: **BC337 (Q1)** has "BC337"
+   clearly printed on the flat half-round face. **TSOP38438 (RCV1)** is
+   technically marked too, but the print is tiny/faint — a normal person
+   won't find it on the body; identify it by the **visible dome lens
+   protruding from the front of the larger rectangular body** (it receives
+   through the front edge). Rule: solder them one at a time — pick the part,
+   confirm by print/lens, then solder. **The BC337 leads must be gently
+   spread with tweezers/plier first — its pads on the board are spaced
+   wider apart on purpose, to make soldering easier.** Solder 3-leg parts
+   starting from the middle leg (least space around it); stray blobs between
+   legs get soaked with a desoldering braid.
+4. LEDs: long leg = anode (+) → series resistor → mode pad; cathode = GND.
+   Fix each LED (tape/support), solder ONE joint, check the position, then
+   reheat to settle. Too much force or heat can lift the pad — repair: scrape
+   the solder mask toward the trace with a knife tip, flux, bridge with
+   solder; for a missing trace segment a resistor leg works as a jumper.
+5. D7 (IR LED 940 nm): horizontal footprint, the body protrudes over the board
+   edge — that is the IR window, do not "correct" it.
+6. TSOP38438 in the vertical MINICAST-3Pin footprint: check the orientation
    against the silkscreen outline **before** soldering — the dome lens must
    face outward (front edge of the board).
-4. J1 is a **female** 2.54 mm socket for the programming/serial cable:
+7. J1 is a **female** 2.54 mm socket for the programming/serial cable:
    pin 3 = UPDI (PA0), pins 1/4 = GND, pin 5 = UART TX (PB4), pin 2 = PRG_VCC
    (external supply input). S1 (silkscreen ON/OFF): ON = 3×AAA batteries power
    the board; OFF = VCC is fed from J1.2 instead and the batteries are
    isolated. When flashing from a UPDI adapter: with S1 ON the board self-powers
    from batteries (common setup, the UPDI signal path needs no supply); with
    S1 OFF, the programmer/adapter must actually provide rail voltage on J1.2.
+8. Resistor color codes (4-band, 4th band gold = ±5 %): R1–R6 = 220 Ω
+   (red–red–brown), R7 = 27 Ω (red–violet–black), R8 = 560 Ω
+   (green–blue–brown), R9 = 100 Ω (brown–black–brown). **All resistors have
+   visually identical bodies — identify them by the color bands only, never
+   by size.** Position helps too: each resistor sits right next to its net
+   partner (R7 beside D7 at the board edge, R8 beside Q1, R1–R6 beside their
+   LEDs) and the reference designator is printed on the silkscreen.
 
 Bring-up (source: satka.net oživení section):
 
@@ -255,13 +328,45 @@ Bring-up (source: satka.net oživení section):
    through a phone camera (the 940 nm burst shows as white flicker).
 4. Verify the receiver in Detector mode: any 38 kHz remote (TV, aircon) makes
    the LEDs blink; use the second console in Telegraf mode for the full test.
-5. Troubleshooting (most common): battery not pushing against the holder
-   spring, cold solder joints, reversed LED, flux pool inside buttons
-   (isopropanol).
+5. Problems: most common cases (battery contact, cold joints, reversed LED,
+   flux in buttons) are covered by the symptom→fix table in section 5.
 
 ---
 
-## 5. Online resources (optional; the file above works offline)
+## 5. Diagnostics quick reference (for build/bring-up trouble)
+
+- Supply: 3×AAA ≈ 4.5 V on `VCC` (≈3.6 V with NiMH), BOD 2.6 V. Before the
+  first battery insertion, check the power rails for a short-circuit with a
+  multimeter.
+- First power-up: a mode LED must light immediately (boot mode = last value in
+  EEPROM; after every re-flash that is mode 0, see `EESAVE = no`).
+- Receiver: TSOP OUT idles HIGH; carrier bursts appear as LOW pulses — they are
+  invisible on a multimeter. TX test = Telegraph mode + phone camera over D7;
+  RX test = Detector mode (any ~38 kHz remote) or a second console in
+  Telegraph mode.
+- Quick troubleshooting (symptom → cause → fix, from the satka.net bring-up
+  guide):
+
+  | Symptom | Likely cause | Fix |
+  |---|---|---|
+  | Nothing lights at power-up | battery stuck just short of the + contact | the holder is tight — the spring may not press the battery onto the contact; **push each battery with a finger in the direction the spring pushes** (toward the + contact) |
+  | Smoke / batteries getting hot | short on the board | disconnect immediately, find the short, fix the joint |
+  | One LED dead / strange behaviour | reversed LED, cold joint or lifted pad | long leg = anode (+), reflow the joint; lifted pad → repair in §4 |
+  | Reversed electrolytic (C2/C3) | polarity flipped | the vent cross pops — replace it, − stripe to `GND` |
+  | Mode/Action presses not registered | flux pool trapped inside the switch body | wash out in isopropanol (soak + press repeatedly) |
+  | Bridged MCU / 3-leg legs | solder blob | wick it away sideways with a clean tip or desoldering braid |
+  | Partner never reacts (TX dead) | Q1 mis-orientation or cold joint on D7/R7 | phone-camera check on D7 in Telegraph mode (white flicker = carrier); BC337 flat face vs silkscreen |
+  | Detector ignores a TV remote (RX dead) | TSOP lens not toward the front, or cold joint on R9/C2/RCV1 | check lens orientation, reflow the receiver supply chain |
+  (A reversed battery pack is covered by the polarity bullet below — no
+  protection on the board, the kit is likely dead.)
+- Battery polarity: there is **no reverse-polarity protection** — a reversed
+  battery pack is very likely the end of the board ("a new kit can be
+  ordered", says the documentation with a wink).
+- Design-tool status: ERC/DRC clean at rev 1.2 (KiCad 10.0.8). If a modified
+  PCB misbehaves, re-run `kicad-cli pcb drc --output LottuLED-drc.rpt
+  KiCad/LottuLED.kicad_pcb`.
+
+## 6. Online resources (optional; the file above works offline)
 
 - Source repository: <https://github.com/petrsatka/LottuLED>
   - schematic: `KiCad/LottuLED.kicad_sch`
@@ -278,5 +383,6 @@ Bring-up (source: satka.net oživení section):
 
 ---
 
-*File version: 2026-12-02, hardware rev 1.2, matching repository state.
-Maintained in the repository root as `AI-CONTEXT.md`.*
+*File version: 2026-12-02 (r3), hardware rev 1.2, matching repository state
+(README/AI-CONTEXT commit level as of 2 Dec 2026). Maintained in the
+repository root as `AI-CONTEXT.md`.*
