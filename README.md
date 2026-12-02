@@ -74,8 +74,12 @@ kicad-cli pcb export drill LottuLED.kicad_pcb -o FabricationData/
 
 ## Schematic viewer
 
-Once this repository is public, the schematic can be viewed interactively
-(pan/zoom, net hover) with [KiCanvas](https://kicanvas.org) with no export
-needed:
+The schematic (and PCB) can be viewed interactively (pan/zoom, net hover)
+with [KiCanvas](https://kicanvas.org), rendering directly from this
+repository — no export needed:
 
-<https://kicanvas.org/?github=petrsatka/LottuLED>
+- Schematic: <https://kicanvas.org/?github=https%3A%2F%2Fgithub.com%2Fpetrsatka%2FLottuLED%2Fblob%2Fmain%2FKiCad%2FLottuLED.kicad_sch>
+- PCB: <https://kicanvas.org/?github=https%3A%2F%2Fgithub.com%2Fpetrsatka%2FLottuLED%2Fblob%2Fmain%2FKiCad%2FLottuLED.kicad_pcb>
+
+(Link must point at the concrete `.kicad_sch`/`.kicad_pcb` file — a plain
+repository link opens the PCB by default.)

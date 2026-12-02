@@ -268,7 +268,10 @@ Bring-up (source: satka.net oživení section):
   - PCB: `KiCad/LottuLED.kicad_pcb`
   - design rules: `KiCad/LottuLED.kicad_dru`
   - firmware: `Firmware/attiny414-lottuLED/`
-- Interactive schematic/PCB viewer: <https://kicanvas.org/?github=petrsatka/LottuLED>
+- Interactive schematic viewer (KiCanvas):
+  <https://kicanvas.org/?github=https%3A%2F%2Fgithub.com%2Fpetrsatka%2FLottuLED%2Fblob%2Fmain%2FKiCad%2FLottuLED.kicad_sch>
+- Interactive PCB viewer (KiCanvas):
+  <https://kicanvas.org/?github=https%3A%2F%2Fgithub.com%2Fpetrsatka%2FLottuLED%2Fblob%2Fmain%2FKiCad%2FLottuLED.kicad_pcb>
 - Full project documentation (Czech): <https://satka.net/lottuLED>
 - Manufacturing outputs are intentionally not stored — generate Gerbers/drills
   from the KiCad sources (`kicad-cli pcb export gerbers/drill …`).
