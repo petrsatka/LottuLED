@@ -80,6 +80,3 @@ repository — no export needed:
 
 - Schematic: <https://kicanvas.org/?github=https%3A%2F%2Fgithub.com%2Fpetrsatka%2FLottuLED%2Fblob%2Fmain%2FKiCad%2FLottuLED.kicad_sch>
 - PCB: <https://kicanvas.org/?github=https%3A%2F%2Fgithub.com%2Fpetrsatka%2FLottuLED%2Fblob%2Fmain%2FKiCad%2FLottuLED.kicad_pcb>
-
-(Link must point at the concrete `.kicad_sch`/`.kicad_pcb` file — a plain
-repository link opens the PCB by default.)
