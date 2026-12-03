@@ -307,9 +307,10 @@ Assembly (source: satka.net soldering guide + footprints):
    pin 3 = UPDI (PA0), pins 1/4 = GND, pin 5 = UART TX (PB4), pin 2 = PRG_VCC
    (external supply input). S1 (silkscreen ON/OFF): ON = 3×AAA batteries power
    the board; OFF = VCC is fed from J1.2 instead and the batteries are
-   isolated. When flashing from a UPDI adapter: with S1 ON the board self-powers
-   from batteries (common setup, the UPDI signal path needs no supply); with
-   S1 OFF, the programmer/adapter must actually provide rail voltage on J1.2.
+   isolated. **Flashing rule: ALWAYS set S1 to OFF first** — the board is then
+   powered from the programmer voltage on `PRG_VCC` (J1.2), batteries
+   isolated. (The adapter must provide the rail; a signal-only adapter with
+   S1 left ON works electrically but is outside this procedure.)
 8. Resistor color codes (4-band, 4th band gold = ±5 %): R1–R6 = 220 Ω
    (red–red–brown), R7 = 27 Ω (red–violet–black), R8 = 560 Ω
    (green–blue–brown), R9 = 100 Ω (brown–black–brown). **All resistors have
@@ -386,3 +387,21 @@ Bring-up (source: satka.net oživení section):
 *File version: 2026-12-02 (r3), hardware rev 1.2, matching repository state
 (README/AI-CONTEXT commit level as of 2 Dec 2026). Maintained in the
 repository root as `AI-CONTEXT.md`.*
+
+## 7. FAQ (questions builders actually ask)
+
+**Is it OK to flash the board with a 5 V programmer while S1 stays on battery power?**
+
+Procedure rule: **always switch S1 to OFF before flashing** (supply from the
+programmer via `PRG_VCC` / J1.2, batteries isolated). Datasheet facts
+(tinyAVR 1-series DS40001912C) behind this rule:
+
+- Forgetting the switch does **not** destroy anything: the RESET/UPDI pin
+  (PA0) has an absolute maximum of **−0.5 … 13 V relative to GND,
+  independent of VDD** (Table 34-1, `VRST`); the I/O injection-current limits
+  explicitly exclude the RESET pin ("except RESET pin", Table 34-1).
+- Behaviour outside that procedure is simply **not specified**: the datasheet
+  publishes no input-level thresholds for UPDI-mode signaling on a mismatched
+  supply (only RESET/IO thresholds of 0.7×VDD / 0.3×VDD and the 11.5…12.5 V
+  high-voltage-reset window). So the OFF switch is the documented procedure,
+  not a safety formality.
