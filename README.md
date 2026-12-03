@@ -71,13 +71,6 @@ kicad-cli pcb export drill LottuLED.kicad_pcb -o FabricationData/
 (or use *Plot* in the KiCad PCB editor). The output directory
 `KiCad/FabricationData/` is git-ignored.
 
-Regenerate the `assets/` render when the board changes:
-
-```sh
-kicad-cli pcb render --output assets/3d-top.png --quality high --floor \
-  --perspective --rotate '-45,0,90' --background opaque KiCad/LottuLED.kicad_pcb
-```
-
 ## Schematic viewer
 
 The schematic (and PCB) can be viewed interactively (pan/zoom, net hover)
