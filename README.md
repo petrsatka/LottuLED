@@ -5,7 +5,7 @@ ATtiny414 (megaAVR 1-series) and talks to the other one with 38 kHz infrared —
 press the button and the signal appears on every console within reach that is
 set to the same mode.
 
-Full documentation in Czech (building, soldering, bring-up): **[satka.net/lottuLED](https://satka.net/lottuLED)**
+Full documentation (building, soldering, bring-up): **[satka.net/lottuLED](https://satka.net/lottuLED)**
 
 For AI assistants: [**AI-CONTEXT.md**](AI-CONTEXT.md) is a self-contained project briefing — paste it into any chat.
 
