@@ -268,11 +268,11 @@ GAP_END  = 5400 us  (after last bit — longer than any inner gap on purpose)
 
 Assembly (source: satka.net soldering guide + footprints):
 
-1. Recommended order (satka.net): **MCU first** (the custom footprint has
-   deliberately elongated pads for manual work), then resistors, LEDs, IR LED,
-   TSOP, C1, Q1, remaining capacitors, buttons (last — they have snap-fit legs
-   and plenty of room), slide switch; **battery holder last and on the BACK
-   side** — everything else mounts on the same side as the MCU. Clean the tip
+1. Recommended order (satka.net, updated 2026-12-12): **MCU first** (the custom footprint has
+   deliberately elongated pads for manual work), then resistors, **IR LED (D7)**,
+   **red mode LEDs**, C1, Q1, remaining capacitors, **receiver (TSOP)**, buttons,
+   slide switch; **battery holder last and on the BACK side** — everything else mounts on
+   the same side as the MCU. Clean the tip
    before every joint, use flux.
 2. **MCU orientation**: the ATtiny414 has a tiny **round dimple pressed into
    the plastic at the pin-1 corner of the package**; the silkscreen prints a
@@ -318,6 +318,29 @@ Assembly (source: satka.net soldering guide + footprints):
    by size.** Position helps too: each resistor sits right next to its net
    partner (R7 beside D7 at the board edge, R8 beside Q1, R1–R6 beside their
    LEDs) and the reference designator is printed on the silkscreen.
+9. Soldering corrections (satka.net 2026-12-12, satkanet commit 08d23fe):
+   - **LEDs have large pads with extra copper pour around them** — the tip
+     loses heat fast; put a little flux on the pads **before** soldering and
+     the joint goes noticeably easier.
+   - **Buttons have short legs** — hold the tip flatter (a sharper angle vs
+     the board) and heat the **pad, not the leg**.
+   - **Slide switch (S1)**: same approach as LEDs — solder one of the
+     **middle pins first**, square the part up, then finish the remaining
+     pins (alignment before the rest).
+   - **IR LED lead bending**: bend to a right angle **tight just past the
+     flattened spot** of the lead (not ~1 mm past it, never right at the
+     body); bent at the body the LED will not seat into the board cutout.
+     **Pliers** (kleště) were added to the required tools specifically for
+     this.
+   - **Flux is mandatory for rework**: when touching up a joint — or when
+     solder starts refusing to hold or turns brittle ("overcooked") — add
+     fresh flux first, then redo the joint.
+10. Kit/commerce status (2026-12-12): the first PCB batch is **in
+    production, delivery expected January 2027**; hobby project (batch
+    production keeps the price down, not a business); firmware, board
+    files and **TME part codes in the BOM are public at
+    github.com/petrsatka/LottuLED**; self-assembly is viable, example EU
+    fab: CircuitNinja. Order interest → petr.satka@gmail.com.
 
 Bring-up (source: satka.net oživení section):
 
