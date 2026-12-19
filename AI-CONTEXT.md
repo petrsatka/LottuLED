@@ -51,7 +51,7 @@ Mode LED mapping: index 0..5 = LED1..LED6 (mode 0 = PA7, 1 = PA6, 2 = PA5,
 
 ### Power
 
-- **BT1** — 3×AAA battery holder (Keystone 2479), ≈ 4.5 V alkaline / 3.6 V NiMH
+- **BT1** — 3×AAA battery holder, ≈ 4.5 V alkaline / 3.6 V NiMH. **KiCad proxy only:** the footprint is `Battery:BatteryHolder_Keystone_2479_3xAAA` (solder pins + snap-in slots), but the **actually supplied holder has red (+) / black (−) wire leads and is screw-mounted** — see §4 item 1.
 - **S1** (SLW-121586-5A-D slide switch, silkscreen ON/OFF) — power source
   selector on the `VCC` rail: ON = 3×AAA battery, OFF = external supply fed to
   `PRG_VCC` (J1 pin 2) with the battery disconnected
@@ -115,7 +115,7 @@ to whole 26 µs carrier periods).
 | J1 | 5-pin socket 2.54 | Programming/serial: 1 GND, 2 PRG_VCC, 3 UPDI, 4 GND, 5 TX |
 | S1 | SLW-121586-5A-D | Battery / PRG power selector |
 | SW1, SW2 | 6 mm push | ACTION, MODE buttons |
-| BT1 | 3×AAA | Battery holder (Keystone 2479) |
+| BT1 | 3×AAA | Battery holder — actual kit: wire leads (+ red / − black), screw-mounted; KiCad proxy: Keystone 2479 with solder pins |
 
 ### Connectivity map (per reference, from the verified netlist)
 
@@ -274,6 +274,19 @@ Assembly (source: satka.net soldering guide + footprints):
    slide switch; **battery holder last and on the BACK side** — everything else mounts on
    the same side as the MCU. Clean the tip
    before every joint, use flux.
+   **BT1 — KiCad vs. delivered part:** `Battery:BatteryHolder_Keystone_2479_3xAAA` is only a
+   footprint proxy (two solder pins + two snap-in slots). The **actually supplied holder is a
+   different 3×AAA holder with red (+) / black (−) wire leads**, fastened with two M3 screws
+   and nuts through the two Ø3.45 mm BT1 holes (24.4 mm pitch). The wire leads normally pass
+   through the BT1 plated holes (red = +, black = −); the pads are on both sides of the
+   board, so soldering flat onto the pad is also possible. Do not try to snap the holder in.
+   **Screw the holder down last, only after its wires are soldered and the board has been
+   functionally tested.** With a pin-type holder this is impossible: you cannot test the
+   board before the holder is soldered in, and once it is soldered its body covers the
+   solder side, so a cold joint underneath can no longer be reached. The wire-lead +
+   screw-mounted holder solves both: solder the wires first, test the board with the holder
+   connected, then screw the holder down; if a repair is needed later, unscrew the holder
+   for access and reinstall it.
 2. **MCU orientation**: the ATtiny414 has a tiny **round dimple pressed into
    the plastic at the pin-1 corner of the package**; the silkscreen prints a
    matching **dot** at that corner. Mount it **dot on dot** (dimple over the
@@ -407,8 +420,8 @@ Bring-up (source: satka.net oživení section):
 
 ---
 
-*File version: 2026-12-02 (r3), hardware rev 1.2, matching repository state
-(README/AI-CONTEXT commit level as of 2 Dec 2026). Maintained in the
+*File version: 2026-12-19 (r4), hardware rev 1.2, matching repository state
+(README/AI-CONTEXT commit level as of 19 Dec 2026). Maintained in the
 repository root as `AI-CONTEXT.md`.*
 
 ## 7. FAQ (questions builders actually ask)
